@@ -23,6 +23,18 @@ app = FastAPI(title="Glasshouse API", version="1.0.0",
                           "(for example `MD-001` / `Glass#2026`), copy the `token`, press **Authorize** at the top and paste it. "
                           "Every protected endpoint then runs as that user, with that user's permissions.",
               openapi_tags=TAGS)
+@app.on_event("startup")
+def _startup():
+    """Create the tables and load the demo data the first time the API starts on an empty database."""
+    from .models import Base
+    from .db import SessionLocal
+    Base.metadata.create_all(engine)
+    with SessionLocal() as db:
+        if not db.get(M.Setting, "seeded_on"):
+            from .seed import seed
+            seed(db)
+
+
 app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("CORS_ORIGINS", "*").split(","),
                    allow_methods=["*"], allow_headers=["*"])
 
