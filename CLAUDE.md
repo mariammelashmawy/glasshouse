@@ -14,7 +14,7 @@ Backend: `backend/app` (FastAPI, SQLAlchemy). Tables follow the write-up ERD (27
 Run: `cd backend && python3 -c "from app.db import reset_database; reset_database()" && uvicorn app.main:app`.
 Demo logins: OWN-1047/Omar#2026, OWN-1063/Rana#2026, SLS-118, ENG-204, ENG-311, CHF-001, FIN-207, MD-001 (all Glass#2026).
 
-Progress: 2a seed ✅ 2b login ✅ (passkeys todo) 2c actions+state ✅ (tests/smoke_flow.py) — NEXT: Stage 3 frontend wiring, DB viewer page, passkeys, pytest suite, reviewer guide.
+Progress: backend ✅ (49 endpoints, smoke_flow.py), frontend wired ✅ (api-layer.js, build.py → backend/public; e2e.py clicks every menu per role, 0 JS errors local+live). App: https://glasshouse-kandil.vercel.app — NEXT: read-only DB viewer page (/db), passkeys replacing demo scan, pytest suite, UI action e2e, phone layout check, REVIEWER_GUIDE.md.
 Stage 3 frontend wiring, 4 deploy, 5 live test + REVIEWER_GUIDE.md.
 Never change what the prototype does without asking the user.
 
