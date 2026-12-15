@@ -86,7 +86,7 @@ def build_state(db: Session, role: str, uid: str | None) -> dict:
     staff_rows = all_(M.Staff)
     staff = [{"emp": s.employee_no, "name": s.name, "role": s.role_id, "branch": s.branch_id, "email": s.email, "phone": s.mobile,
               "project": s.project_id, "active": s.active, "face": s.face_enrolled, "last": ds(s.last_login)}
-             for s in staff_rows if s.active]
+             for s in staff_rows if s.active or not s.requested_on]
     pending = [{"id": s.employee_no, "emp": s.employee_no, "name": s.name, "email": s.email, "role": s.role_id, "date": ds(s.requested_on)}
                for s in staff_rows if not s.active and s.requested_on] if role == "mgmt" else []
 

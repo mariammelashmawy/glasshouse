@@ -396,7 +396,7 @@ class Outbox(Base):
     to_addr = Column(String(160))
     subject = Column(String(200))
     body = Column(Text)
-    status = Column(String(20))  # sent | simulated | failed | skipped (example.com)
+    status = Column(String(60))  # sent | simulated | failed | skipped (example.com)
     sent_at = Column(DateTime)
 
 

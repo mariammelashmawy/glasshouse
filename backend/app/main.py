@@ -16,6 +16,12 @@ TAGS = [
     {"name": "Health", "description": "Is the API up and connected to the database?"},
     {"name": "Auth", "description": "One login for everyone: the account decides the role. Owners sign up only with the access code from Sales; employees request access and Management approves."},
     {"name": "State", "description": "Read the data each screen shows. The server filters it by role: an owner never receives another owner's data."},
+    {"name": "Owner", "description": "Customer (property owner): Contact company, approvals of extra costs, milestone ratings."},
+    {"name": "Sales", "description": "New owners and access codes, owner accounts, customer inbox, payment terms, satisfaction."},
+    {"name": "Engineer on site", "description": "Progress reports with sealed photos, delay reasons, chat with the Chief Engineer."},
+    {"name": "Chief Engineer", "description": "Review reports, standards (milestones, weights, months), quality checks, project blueprints."},
+    {"name": "Finance", "description": "Track installments and cheques. Finance only tracks; Sales sets the terms."},
+    {"name": "Management", "description": "Projects, change requests, staff access."},
     {"name": "Admin", "description": "Reset the demo data (Management only)."},
 ]
 app = FastAPI(title="Glasshouse API", version="1.0.0",
@@ -193,7 +199,9 @@ def staff_request(body: StaffRequestIn, db: Session = Depends(get_db)):
 def state(u: User = Depends(current_user), db: Session = Depends(get_db)):
     """Owners receive only their own units, payments, requests and notices. Staff receive the company data their screens need.
     Passwords and access codes are never included."""
+    from .actions import auto_jobs
     from .state import build_state
+    auto_jobs(db)
     return build_state(db, u.role, u.id)
 
 
@@ -208,7 +216,11 @@ def state_guest(db: Session = Depends(get_db)):
 def cron_daily(authorization: str = Header(None)):
     if os.environ.get("CRON_SECRET") and authorization != f"Bearer {os.environ['CRON_SECRET']}":
         raise HTTPException(401, "Not allowed")
-    return {"status": "ok"}  # delay detection and reminders are added with the role endpoints
+    from .actions import auto_jobs
+    from .db import SessionLocal
+    with SessionLocal() as db:
+        auto_jobs(db, force=True)
+    return {"status": "ok"}
 
 
 # ---------- Admin ----------
@@ -216,3 +228,7 @@ def cron_daily(authorization: str = Header(None)):
 def reset_demo(u: User = Depends(require("mgmt"))):
     reset_database()
     return {"status": "demo data restored", "today": str(date.today())}
+
+
+from .actions import router as actions_router  # noqa: E402
+app.include_router(actions_router)
