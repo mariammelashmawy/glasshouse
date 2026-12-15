@@ -354,6 +354,7 @@ class CrmContract(Base):
     contract_no = Column(String(20))
     signed_on = Column(Date)
     imported_at = Column(DateTime)
+    code_hash = Column(String(100))  # code Sales gives an existing owner to add this unit to their account
 
 
 class StaffNote(Base):

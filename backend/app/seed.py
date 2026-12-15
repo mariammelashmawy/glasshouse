@@ -158,13 +158,14 @@ def seed(db: Session, today: date | None = None):
     db.flush()
 
     # contracts already signed in the CRM whose owners have no Glasshouse access yet (Sales > New owners)
+    crm_codes = {"crm1": "552901", "crm2": "448210", "crm3": "317205"}
     for cid, name, nid, ph, em, vid, sg in [("crm1", "Salma Ezz", "29502020106789", "01112223344", "salma.ezz@example.com", "KH-V12", "2026-11-20"),
                                             ("crm2", "Rana Adel", "29304150104567", "01223344556", "rana.adel@example.com", "TG-V04", "2026-11-21"),
                                             ("crm3", "Omar Hassan", "28803120101234", "01001234567", "omar.hassan@example.com", "TG-V15", "2026-11-23")]:
         u = db.get(M.Unit, vid)
         add(M.CrmContract(crm_id=cid, name=name, national_id=nid, mobile=ph, email=em, unit_id=vid,
                           contract_no={"KH-V12": "KP-2026-0702", "TG-V04": "KP-2026-0718", "TG-V15": "KP-2026-0731"}[vid],
-                          signed_on=D(sg), imported_at=datetime.combine(D(sg), time(9))))
+                          signed_on=D(sg), imported_at=datetime.combine(D(sg), time(9)), code_hash=hash_secret(crm_codes[cid])))
         u.status = "sold"  # signed in the CRM; Sales links it to the owner in Glasshouse
 
     # installments (same rules as the prototype)

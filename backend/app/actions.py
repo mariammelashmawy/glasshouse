@@ -358,15 +358,23 @@ def notes_read(u=Depends(_req(OWNER, *STAFF)), db: Session = Depends(get_db)):
 
 
 class AddUnitIn(BaseModel):
+    unit: str = Field(..., examples=["TG-V15"])
     contract: str = Field(..., examples=["KP-2026-0731"])
+    code: str = Field(..., examples=["317205"], description="Code from Sales for this unit")
 
 
 @router.post("/owner/add-unit", tags=["Owner"], summary="Add another unit I bought to my account (contract signed in the CRM)")
 def owner_add_unit(b: AddUnitIn, u=Depends(_req(OWNER)), db: Session = Depends(get_db)):
+    from .security import check_secret
     o = db.get(M.Owner, u.id)
-    cr = db.scalar(select(M.CrmContract).where(M.CrmContract.contract_no == b.contract.strip().upper()))
-    if not cr or cr.national_id != o.national_id:
-        raise HTTPException(400, "We couldn't find a signed contract with this number under your national ID.")
+    unit = db.get(M.Unit, b.unit.strip().upper())
+    if unit and unit.owner_id == o.owner_id:
+        raise HTTPException(400, "This unit is already in your account.")
+    cr = db.scalar(select(M.CrmContract).where(M.CrmContract.unit_id == b.unit.strip().upper()))
+    if not cr or cr.contract_no != b.contract.strip().upper() or not check_secret(b.code.strip(), cr.code_hash):
+        raise HTTPException(400, "These details don't match a unit waiting for you. Check the unit number, contract number and code from Sales.")
+    if cr.national_id != o.national_id:
+        raise HTTPException(400, "This unit is registered under a different national ID. Contact Sales.")
     return _link_crm(db, cr, o, None, by=None)
 
 
@@ -930,16 +938,21 @@ def fin_notcovered(iid: str, u=Depends(_req(FIN)), db: Session = Depends(get_db)
 
 
 class NoticeIn(BaseModel):
+    type: str = Field("remind", examples=["remind"], description="remind | bank | nc (not covered)")
     when: str = Field("now", examples=["now"], description="now, or a date YYYY-MM-DD to schedule it")
-    text: Optional[str] = None
 
 
 @router.post("/finance/installments/{iid}/notice", tags=["Finance"], summary="Send (or schedule) a reminder notice to the owner")
 def fin_notice(iid: str, b: NoticeIn, u=Depends(_req(FIN)), db: Session = Depends(get_db)):
     i, c = load_inst(db, iid)
-    k = "Reminder: installment {n} for unit {v} is due on {d}. Amount: {a}."
-    p = {"n": i.seq, "v": c.unit_id, "d": "@d:" + str(i.due_date), "a": int(i.amount)}
-    if b.when == "now":
+    co = db.get(M.Setting, "company").value
+    k, p = {"remind": ("Reminder: installment {n} for unit {v} is due on {d}. Amount: {a}.", {"n": i.seq, "v": c.unit_id, "d": "@d:" + str(i.due_date), "a": int(i.amount)}),
+            "bank": ("Reminder: installment {n} for unit {v} is due on {d}. Amount: {a}. Transfer to {h}, {bk}, account {ac}, IBAN {ib}.",
+                     {"n": i.seq, "v": c.unit_id, "d": "@d:" + str(i.due_date), "a": int(i.amount), "h": co["holder"], "bk": co["bank"], "ac": co["account"], "ib": co["iban"]}),
+            "nc": ("Payment for installment {n} of unit {v} was not covered. Please contact Kandil Properties Finance.", {"n": i.seq, "v": c.unit_id})}.get(b.type, (None, None))
+    if not k:
+        raise HTTPException(400, "Unknown notice type.")
+    if b.when == "now" or b.when <= str(today()):
         notify(db, c.owner_id, c.unit_id, k, p)
         i.notices_sent = list(i.notices_sent or []) + ["r"]
     else:

@@ -157,7 +157,8 @@ def signup_check(body: CodeCheckIn, db: Session = Depends(get_db)):
     o = _check_code(db, body.owner_id, body.access_code)
     units = db.scalars(select(M.Unit).where(M.Unit.owner_id == o.owner_id)).all()
     return {"owner_id": o.owner_id, "name": o.name, "email": o.email, "mobile": o.mobile,
-            "units": [{"unit": u.unit_id, "project": u.project_id} for u in units]}
+            "units": [{"unit": u.unit_id, "project": u.project_id, "branch": u.branch_id,
+                       "contract": db.scalar(select(M.Contract.contract_no).where(M.Contract.unit_id == u.unit_id))} for u in units]}
 
 
 class SignupIn(CodeCheckIn):
@@ -236,3 +237,10 @@ def reset_demo(u: User = Depends(require("mgmt"))):
 
 from .actions import router as actions_router  # noqa: E402
 app.include_router(actions_router)
+
+# The app itself (the prototype's screens + the API layer), served from the same site as the API.
+import pathlib  # noqa: E402
+from fastapi.staticfiles import StaticFiles  # noqa: E402
+_public = pathlib.Path(__file__).resolve().parents[1] / "public"
+if _public.exists():
+    app.mount("/", StaticFiles(directory=_public, html=True), name="app")
