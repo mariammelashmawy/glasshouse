@@ -237,6 +237,8 @@ def reset_demo(u: User = Depends(require("mgmt"))):
 
 from .actions import router as actions_router  # noqa: E402
 app.include_router(actions_router)
+from .dbviewer import router as dbviewer_router  # noqa: E402
+app.include_router(dbviewer_router)
 
 # The app itself (the prototype's screens + the API layer), served from the same site as the API.
 import pathlib  # noqa: E402
