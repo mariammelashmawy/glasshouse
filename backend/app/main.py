@@ -1,0 +1,182 @@
+"""Glasshouse API. Interactive documentation (Swagger) is served at /docs."""
+import os
+from datetime import date, datetime
+
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+from sqlalchemy import select, text
+from sqlalchemy.orm import Session
+
+from . import models as M
+from .db import get_db, reset_database, engine
+from .security import check_secret, hash_secret, make_token, read_token
+
+TAGS = [
+    {"name": "Health", "description": "Is the API up and connected to the database?"},
+    {"name": "Auth", "description": "One login for everyone: the account decides the role. Owners sign up only with the access code from Sales; employees request access and Management approves."},
+    {"name": "Admin", "description": "Reset the demo data (Management only)."},
+]
+app = FastAPI(title="Glasshouse API", version="1.0.0",
+              description="Backend of **Glasshouse**, the construction-progress system for Kandil Properties (MOIS 4202 final project).\n\n"
+                          "How to try it: open **Auth → POST /auth/login**, press *Try it out*, log in with a demo account "
+                          "(for example `MD-001` / `Glass#2026`), copy the `token`, press **Authorize** at the top and paste it. "
+                          "Every protected endpoint then runs as that user, with that user's permissions.",
+              openapi_tags=TAGS)
+app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("CORS_ORIGINS", "*").split(","),
+                   allow_methods=["*"], allow_headers=["*"])
+
+
+# ---------- who is calling ----------
+class User(BaseModel):
+    id: str
+    role: str
+    name: str
+
+
+def current_user(authorization: str = Header(None, description="Bearer token from /auth/login"), db: Session = Depends(get_db)) -> User:
+    if not authorization or not authorization.lower().startswith("bearer "):
+        raise HTTPException(401, "Log in first: send the token from /auth/login as 'Bearer <token>'.")
+    try:
+        data = read_token(authorization.split(" ", 1)[1])
+    except Exception:
+        raise HTTPException(401, "Your session expired or the token is not valid. Please log in again.")
+    if data["role"] == "owner":
+        o = db.get(M.Owner, data["sub"])
+        if not o or not o.active:
+            raise HTTPException(401, "This owner account is not active.")
+        return User(id=o.owner_id, role="owner", name=o.name)
+    s = db.get(M.Staff, data["sub"])
+    if not s or not s.active:
+        raise HTTPException(401, "This employee account is not active.")
+    return User(id=s.employee_no, role=s.role_id, name=s.name)
+
+
+def require(*roles):
+    def dep(u: User = Depends(current_user)):
+        if u.role not in roles:
+            raise HTTPException(403, f"Only {', '.join(roles)} can do this.")
+        return u
+    return dep
+
+
+# ---------- Health ----------
+@app.get("/health", tags=["Health"], summary="API and database status")
+def health(db: Session = Depends(get_db)):
+    db.execute(text("select 1"))
+    seeded = db.get(M.Setting, "seeded_on")
+    return {"api": "up", "database": "connected", "engine": engine.dialect.name, "demo_data_loaded_on": seeded.value if seeded else None,
+            "today": str(date.today())}
+
+
+# ---------- Auth ----------
+class LoginIn(BaseModel):
+    login: str = Field(..., examples=["OWN-1047"], description="Owner ID, national ID, employee ID or email")
+    password: str = Field(..., examples=["Omar#2026"])
+
+
+class LoginOut(BaseModel):
+    token: str
+    role: str
+    id: str
+    name: str
+    face_id_set_up: bool
+
+
+@app.post("/auth/login", tags=["Auth"], response_model=LoginOut, summary="Log in (one login for all user types)")
+def login(body: LoginIn, db: Session = Depends(get_db)):
+    key = body.login.strip()
+    o = db.scalar(select(M.Owner).where((M.Owner.owner_id == key.upper()) | (M.Owner.national_id == key) | (M.Owner.email == key.lower())))
+    if o:
+        if not o.active:
+            raise HTTPException(403, "This account is not active yet. Press Sign up → New property owner and enter your access code.")
+        if not check_secret(body.password, o.password_hash):
+            raise HTTPException(401, "The ID or password is not correct.")
+        o.last_login = date.today(); db.commit()
+        return LoginOut(token=make_token(o.owner_id, "owner"), role="owner", id=o.owner_id, name=o.name, face_id_set_up=o.face_enrolled)
+    s = db.scalar(select(M.Staff).where((M.Staff.employee_no == key.upper()) | (M.Staff.email == key.lower())))
+    if s:
+        if not s.active:
+            raise HTTPException(403, "Your access request is waiting for approval by Management.")
+        if not check_secret(body.password, s.password_hash):
+            raise HTTPException(401, "The ID or password is not correct.")
+        s.last_login = date.today(); db.commit()
+        return LoginOut(token=make_token(s.employee_no, s.role_id), role=s.role_id, id=s.employee_no, name=s.name, face_id_set_up=s.face_enrolled)
+    raise HTTPException(401, "The ID or password is not correct.")
+
+
+@app.get("/auth/me", tags=["Auth"], summary="Who am I?")
+def me(u: User = Depends(current_user)):
+    return u
+
+
+class CodeCheckIn(BaseModel):
+    owner_id: str = Field(..., examples=["OWN-1071"])
+    access_code: str = Field(..., examples=["660431"])
+
+
+CODE_DAYS = 30
+
+
+def _check_code(db, owner_id, code):
+    o = db.get(M.Owner, owner_id.strip().upper())
+    if not o or o.active:
+        raise HTTPException(400, "This owner ID has no waiting access code. If you already have an account, log in.")
+    if not o.code_sent_on or (date.today() - o.code_sent_on).days > CODE_DAYS:
+        raise HTTPException(400, "This access code expired (codes last 1 month). Ask Sales to send you a new one.")
+    if not check_secret(code.strip(), o.access_code_hash):
+        raise HTTPException(400, "The access code is not correct.")
+    return o
+
+
+@app.post("/auth/signup/check-code", tags=["Auth"], summary="Sign up, step 1: owner ID + access code from Sales")
+def signup_check(body: CodeCheckIn, db: Session = Depends(get_db)):
+    o = _check_code(db, body.owner_id, body.access_code)
+    units = db.scalars(select(M.Unit).where(M.Unit.owner_id == o.owner_id)).all()
+    return {"owner_id": o.owner_id, "name": o.name, "email": o.email, "mobile": o.mobile,
+            "units": [{"unit": u.unit_id, "project": u.project_id} for u in units]}
+
+
+class SignupIn(CodeCheckIn):
+    national_id: str = Field(..., examples=["28909090105678"])
+    password: str = Field(..., min_length=8, examples=["Khaled#2026"])
+
+
+@app.post("/auth/signup/complete", tags=["Auth"], response_model=LoginOut, summary="Sign up, step 2: confirm national ID and set the password")
+def signup_complete(body: SignupIn, db: Session = Depends(get_db)):
+    o = _check_code(db, body.owner_id, body.access_code)
+    if body.national_id.strip() != o.national_id:
+        raise HTTPException(400, "The national ID does not match the one Sales entered. Please check it or contact Sales.")
+    o.password_hash = hash_secret(body.password)
+    o.active, o.access_code_hash, o.last_login = True, None, date.today()
+    o.onboarding = {**(o.onboarding or {}), "first": True}
+    db.commit()
+    return LoginOut(token=make_token(o.owner_id, "owner"), role="owner", id=o.owner_id, name=o.name, face_id_set_up=False)
+
+
+class StaffRequestIn(BaseModel):
+    employee_no: str = Field(..., examples=["ENG-330"])
+    name: str = Field(..., examples=["Eng. Sara Nabil"])
+    email: str = Field(..., examples=["sara.nabil@kandil.com"])
+    role: str = Field(..., examples=["engineer"], description="sales | engineer | chief | finance | mgmt")
+    password: str = Field(..., min_length=8)
+
+
+@app.post("/auth/staff-request", tags=["Auth"], summary="Kandil employee asks for access (Management approves)")
+def staff_request(body: StaffRequestIn, db: Session = Depends(get_db)):
+    if body.role not in ("sales", "engineer", "chief", "finance", "mgmt"):
+        raise HTTPException(400, "Unknown role.")
+    if db.get(M.Staff, body.employee_no.upper()) or db.scalar(select(M.Staff).where(M.Staff.email == body.email.lower())):
+        raise HTTPException(400, "An account with this employee ID or email already exists.")
+    db.add(M.Staff(employee_no=body.employee_no.upper(), name=body.name, email=body.email.lower(), role_id=body.role,
+                   password_hash=hash_secret(body.password), active=False, requested_on=date.today()))
+    db.add(M.StaffNote(to="mgmt", text="New staff registration waiting for approval: {n}.", params={"n": body.name}, sent_on=date.today()))
+    db.commit()
+    return {"status": "waiting for Management approval"}
+
+
+# ---------- Admin ----------
+@app.post("/admin/reset-demo", tags=["Admin"], summary="Restore the demo data, re-dated to today")
+def reset_demo(u: User = Depends(require("mgmt"))):
+    reset_database()
+    return {"status": "demo data restored", "today": str(date.today())}

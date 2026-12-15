@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 import bcrypt
 import jwt
 
-SECRET = os.environ.get("JWT_SECRET", "dev-only-secret-change-me")
+SECRET = os.environ.get("JWT_SECRET", "dev-only-secret-change-me-in-production-0123456789")
 TOKEN_HOURS = 12
 
 
