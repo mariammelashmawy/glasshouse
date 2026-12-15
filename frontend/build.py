@@ -4,6 +4,8 @@
   3. Ticking a check in the 3D inspection is saved through the API.
   4. The login-screen drawing falls back to a fixed drawing when that unit is not in the guest data.
   5. Sales sees when an access code was sent, not the code itself (codes are stored only as hashes).
+  6. "Use a code instead" is also offered when setting up Face ID (for laptops without Face ID or a fingerprint reader).
+  7. The Face ID screen is real: "Demo scan" becomes "Use Face ID" (passkeys); the code is emailed (test accounts see it on screen).
 Then appends api-layer.js and the files that make it installable on a phone (PWA)."""
 import pathlib
 src = pathlib.Path(__file__).with_name("prototype.html").read_text(encoding="utf-8")
@@ -14,6 +16,10 @@ R = [
     ('comp[key]=!comp[key];save();toast(comp[key]?T("Check marked as passed"):T("Check unmarked"));render()', 'comp[key]=!comp[key];GH.tick(v.id,key,comp[key])'),
     ('villaSVG(villa("KH-V07").ms)', 'villaSVG((villa("KH-V07")||{ms:MS.map((_,i)=>i<5?"done":i===5?"progress":"todo")}).ms)'),
     ('<b class="gold" dir="ltr">${o.code}</b>', '<b class="gold" dir="ltr">${o.codeSent?T("sent on {d}",{d:fmt(o.codeSent)}):"—"}</b>'),
+    ('${T("Demo scan")}', '${T("Use Face ID")}'),
+    ('${F.enrol?"":`<button class="btn sm ghost" data-a="faceCode">', '${`<button class="btn sm ghost" data-a="faceCode">'),
+    ('${T("Prototype code")}', '${F.demo?T("Demo code (test accounts only)"):""}'),
+    ('T("Press Fill in, then Continue. On the Face ID screen press Demo scan, or use the code shown here.")', 'T("Press Fill in, then Continue. On the Face ID screen use Face ID or a fingerprint, or choose a code instead: test accounts see the code on screen.")'),
     ('<meta name="viewport" content="width=device-width, initial-scale=1">',
      '<meta name="viewport" content="width=device-width, initial-scale=1">\n<link rel="manifest" href="/manifest.webmanifest">\n'
      '<meta name="theme-color" content="#0C1519">\n<meta name="apple-mobile-web-app-capable" content="yes">\n'

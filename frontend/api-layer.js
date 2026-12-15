@@ -54,8 +54,8 @@ signedIn = async function (role, id) {
 };
 async function doLogin(login, pw, onFail) {
   let d; try { d = await api("POST", "/auth/login", { login, password: pw }) } catch (e) { onFail(e.message); return }
-  setToken(d.token);
-  startFace({ name: d.name, codeLen: 6, codeVal: "—", done: () => run(() => signedIn(d.role, d.id)) });
+  setToken(d.token);  // second-step token only: Face ID or the emailed code gives the full session
+  startFace({ name: d.name, enrol: !d.face_id_set_up, codeLen: 6, codeVal: "", done: () => run(() => signedIn(d.role, d.id)) });
 }
 
 const A = {}, F = {};  // action and form overrides
@@ -73,6 +73,44 @@ document.addEventListener("submit", e => {
 document.addEventListener("change", e => {
   if (e.target.dataset.a === "termsrc") { e.stopImmediatePropagation(); run(async () => { await api("PUT", "/sales/terms-source", { source: e.target.value === "erp" ? "erp" : "glasshouse" }); await refresh(e.target.value === "erp" ? T("Terms now come from the ERP finance module") : T("Terms are now entered in Glasshouse by Sales")) }) }
 }, true);
+
+/* ---------- second login step: real Face ID / fingerprint (passkeys), or an emailed code ---------- */
+Object.assign(AR, { "Use Face ID": "استخدم بصمة الوجه", "Demo code (test accounts only)": "رمز تجريبي (للحسابات التجريبية فقط)", "Code sent to {e}": "أُرسل الرمز إلى {e}",
+  "This device can't use Face ID or a fingerprint here. Use a code instead.": "هذا الجهاز لا يدعم بصمة الوجه أو الإصبع هنا. استخدم رمزاً بدلاً منها.",
+  "Press Fill in, then Continue. On the Face ID screen use Face ID or a fingerprint, or choose a code instead: test accounts see the code on screen.": "اضغط تعبئة ثم متابعة. في شاشة بصمة الوجه استخدم بصمة الوجه أو الإصبع، أو اختر رمزاً: الحسابات التجريبية ترى الرمز على الشاشة." });
+const b64u = { enc: b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""),
+  dec: s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0)).buffer };
+async function passkeyStep() {
+  if (!window.PublicKeyCredential) { ui.err = T("This device can't use Face ID or a fingerprint here. Use a code instead."); render(); return }
+  ui.face.state = "scan"; ui.err = ""; render();
+  try {
+    const o = await api("POST", "/auth/second-step/passkey/options"), op = o.options; let cred;
+    if (o.mode === "register") {
+      op.challenge = b64u.dec(op.challenge); op.user.id = b64u.dec(op.user.id); (op.excludeCredentials || []).forEach(c => c.id = b64u.dec(c.id));
+      const c = await navigator.credentials.create({ publicKey: op });
+      cred = { id: c.id, rawId: b64u.enc(c.rawId), type: c.type, response: { clientDataJSON: b64u.enc(c.response.clientDataJSON), attestationObject: b64u.enc(c.response.attestationObject), transports: c.response.getTransports ? c.response.getTransports() : [] } };
+    } else {
+      op.challenge = b64u.dec(op.challenge); (op.allowCredentials || []).forEach(c => c.id = b64u.dec(c.id));
+      const c = await navigator.credentials.get({ publicKey: op });
+      cred = { id: c.id, rawId: b64u.enc(c.rawId), type: c.type, response: { clientDataJSON: b64u.enc(c.response.clientDataJSON), authenticatorData: b64u.enc(c.response.authenticatorData), signature: b64u.enc(c.response.signature), userHandle: c.response.userHandle ? b64u.enc(c.response.userHandle) : null } };
+    }
+    const d = await api("POST", "/auth/second-step/passkey/verify", { credential: cred, challenge_token: o.challenge_token });
+    setToken(d.token); ui.face.state = "ok"; render(); setTimeout(() => ui.face.done(), 600);
+  } catch (e) {
+    ui.face.state = "idle"; ui.err = e.name === "NotAllowedError" ? T("Face ID was cancelled. Try again or use a code instead.") : (e.message || String(e)); render();
+  }
+}
+A.faceDemo = async () => passkeyStep();
+runFace = function (img) { ui.face.img = img || null; run(passkeyStep) };
+A.faceCode = async () => {
+  const d = await api("POST", "/auth/second-step/code/send");
+  Object.assign(ui.face, { code: true, codeLen: 6, chal: d.challenge_token, demo: !!d.demo_code, codeVal: d.demo_code || T("Code sent to {e}", { e: d.sent_to }) }); ui.err = ""; render();
+};
+A.fillCode = async () => { if (ui.face && ui.face.demo) fillOtp(ui.face.codeVal) };
+F.faceCode = async () => {
+  const d = await api("POST", "/auth/second-step/code/verify", { code: readOtp(), challenge_token: ui.face.chal });
+  setToken(d.token); const done = ui.face.done; setTimeout(done, 0);  // after this action finishes
+};
 
 F.login = async (f, g) => { ui.v_lid = g("id"); await doLogin(g("id"), g("pw"), m => { ui.err = m; render() }) };
 F.siOwner = async (f, g) => { ui.v_oid = g("oid"); await doLogin(g("oid"), g("pw"), m => { ui.err = m; render() }) };
@@ -108,10 +146,9 @@ F.act4 = async (f, g) => {
   if (p1.length < 8 || !/\d/.test(p1)) { ui.err = T("Use at least 8 characters, with a number."); render(); return }
   if (p1 !== p2) { ui.err = T("The two passwords don't match."); render(); return }
   const R = ui.reg;
-  startFace({ enrol: true, name: R.name || ui.regInfo.name, done: () => run(async () => {
-    const d = await api("POST", "/auth/signup/complete", { owner_id: ui.regId, access_code: ui.regCode, national_id: R.nid, password: p1 });
-    setToken(null); ui.face = null; ui.flow = "done-owner"; ui.err = ""; render();
-  }) });
+  const d = await api("POST", "/auth/signup/complete", { owner_id: ui.regId, access_code: ui.regCode, national_id: R.nid, password: p1 });
+  setToken(d.token);  // second-step token: set up Face ID now (or use a code), as in the prototype's step 4
+  startFace({ enrol: true, name: R.name || ui.regInfo.name, codeLen: 6, codeVal: "", done: () => { setToken(null); ui.face = null; ui.flow = "done-owner"; ui.err = ""; render() } });
 };
 A.fillA1 = async (t, id) => { const o = DEMO_OWNERS.find(x => x.id === id); $("#aoid").value = id; fillOtp(o.code) };
 A.fillA3 = async () => { const u = (ui.regInfo.units || [])[0]; if (!u) return; $("#rpj").value = u.project; $("#ru").value = u.unit; $("#rc").value = u.contract };

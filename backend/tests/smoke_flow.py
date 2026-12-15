@@ -3,7 +3,10 @@ from fastapi.testclient import TestClient
 from app.db import reset_database
 from app.main import app
 reset_database(); c = TestClient(app)
-H = lambda l, p: {'Authorization': 'Bearer ' + c.post('/auth/login', json={'login': l, 'password': p}).json()['token']}
+def H(l, p):
+    pend = {'Authorization': 'Bearer ' + c.post('/auth/login', json={'login': l, 'password': p}).json()['token']}
+    d = c.post('/auth/second-step/code/send', headers=pend).json()
+    return {'Authorization': 'Bearer ' + c.post('/auth/second-step/code/verify', headers=pend, json={'code': d['demo_code'], 'challenge_token': d['challenge_token']}).json()['token']}
 om, ra, sl, en, ch, fi, md = H('OWN-1047', 'Omar#2026'), H('OWN-1063', 'Rana#2026'), H('SLS-118', 'Glass#2026'), H('ENG-204', 'Glass#2026'), H('CHF-001', 'Glass#2026'), H('FIN-207', 'Glass#2026'), H('MD-001', 'Glass#2026')
 r = c.get('/state', headers=ra).json(); print('Rana notices after auto jobs:', [n['k'][:70] for n in r['notices']][:2])
 m = c.get('/state', headers=md).json(); print('mgmt delayLog', m['delayLog'])
@@ -18,6 +21,7 @@ print('weights 90% ->', c.put('/chief/standards/A/milestones', headers=ch, json=
 s = c.post('/sales/sell', headers=sl, json={'unit': 'KH-V10', 'contract': 'KP-2026-0999', 'plan': 'P6Q', 'price': 7650000, 'owner': 'new', 'name': 'Laila Hamdy', 'national_id': '29801010112345', 'mobile': '01001112233', 'email': 'laila@example.com'}).json(); print('sell', s)
 print('sell again ->', c.post('/sales/sell', headers=sl, json={'unit': 'KH-V10', 'contract': 'KP-2026-0998', 'plan': 'P6Q', 'price': 1, 'owner': 'OWN-1047'}).json())
 print('plan not allowed ->', c.post('/sales/sell', headers=sl, json={'unit': 'TG-V06', 'contract': 'X1', 'plan': 'P10Q', 'price': 1, 'owner': 'OWN-1047'}).json())
+print('pending token cannot read data ->', c.get('/state', headers={'Authorization': 'Bearer ' + c.post('/auth/login', json={'login': 'OWN-1047', 'password': 'Omar#2026'}).json()['token']}).status_code)
 print('new owner signs up ->', c.post('/auth/signup/complete', json={'owner_id': s['owner_id'], 'access_code': s['access_code'], 'national_id': '29801010112345', 'password': 'Laila#2026'}).status_code)
 i = [x for x in c.get('/state', headers=fi).json()['inst'] if x['status'] == 'due'][0]['id']; print('received', c.post(f'/finance/installments/{i}/received', headers=fi).json())
 print('owner marking paid ->', c.post(f'/finance/installments/{i}/received', headers=om).status_code)

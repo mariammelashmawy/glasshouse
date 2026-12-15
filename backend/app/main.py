@@ -12,6 +12,7 @@ from . import models as M
 from .db import get_db, reset_database, engine
 from .security import check_secret, hash_secret, make_token, read_token
 from .state import today
+from .mfa import pending_token, router as mfa_router
 
 TAGS = [
     {"name": "Health", "description": "Is the API up and connected to the database?"},
@@ -27,9 +28,11 @@ TAGS = [
 ]
 app = FastAPI(title="Glasshouse API", version="1.0.0",
               description="Backend of **Glasshouse**, the construction-progress system for Kandil Properties (MOIS 4202 final project).\n\n"
-                          "How to try it: open **Auth → POST /auth/login**, press *Try it out*, log in with a demo account "
-                          "(for example `MD-001` / `Glass#2026`), copy the `token`, press **Authorize** at the top and paste it. "
-                          "Every protected endpoint then runs as that user, with that user's permissions.",
+                          "How to try it (login has two steps, like the app):\n\n"
+                          "1. **Auth → POST /auth/login**: *Try it out* with a demo account, e.g. `MD-001` / `Glass#2026`. Copy the `token`, press **Authorize** at the top and paste it.\n"
+                          "2. **POST /auth/second-step/code/send**: *Execute*. Demo accounts get the code back as `demo_code` (real users get it by email). Copy `demo_code` and `challenge_token`.\n"
+                          "3. **POST /auth/second-step/code/verify** with them. Copy the new `token`, press **Authorize** again (Logout, then paste it).\n\n"
+                          "Every protected endpoint then runs as that user, with that user's permissions. In the app itself, the second step is Face ID (a passkey) or the emailed code.",
               openapi_tags=TAGS)
 @app.on_event("startup")
 def _startup():
@@ -64,6 +67,8 @@ def current_user(authorization: str = Header(None, description="Bearer token fro
         data = read_token(authorization.split(" ", 1)[1])
     except Exception:
         raise HTTPException(401, "Your session expired or the token is not valid. Please log in again.")
+    if data.get("stage") == "second-step":
+        raise HTTPException(401, "Finish the second login step first (Face ID or the emailed code): see Auth → /auth/second-step.")
     if data["role"] == "owner":
         o = db.get(M.Owner, data["sub"])
         if not o or not o.active:
@@ -116,7 +121,7 @@ def login(body: LoginIn, db: Session = Depends(get_db)):
         if not check_secret(body.password, o.password_hash):
             raise HTTPException(401, "The ID or password is not correct.")
         o.last_login = today(); db.commit()
-        return LoginOut(token=make_token(o.owner_id, "owner"), role="owner", id=o.owner_id, name=o.name, face_id_set_up=o.face_enrolled)
+        return LoginOut(token=pending_token(o.owner_id, "owner"), role="owner", id=o.owner_id, name=o.name, face_id_set_up=o.face_enrolled)
     s = db.scalar(select(M.Staff).where((M.Staff.employee_no == key.upper()) | (M.Staff.email == key.lower())))
     if s:
         if not s.active:
@@ -124,7 +129,7 @@ def login(body: LoginIn, db: Session = Depends(get_db)):
         if not check_secret(body.password, s.password_hash):
             raise HTTPException(401, "The ID or password is not correct.")
         s.last_login = today(); db.commit()
-        return LoginOut(token=make_token(s.employee_no, s.role_id), role=s.role_id, id=s.employee_no, name=s.name, face_id_set_up=s.face_enrolled)
+        return LoginOut(token=pending_token(s.employee_no, s.role_id), role=s.role_id, id=s.employee_no, name=s.name, face_id_set_up=s.face_enrolled)
     raise HTTPException(401, "The ID or password is not correct.")
 
 
@@ -175,7 +180,7 @@ def signup_complete(body: SignupIn, db: Session = Depends(get_db)):
     o.active, o.access_code_hash, o.last_login = True, None, today()
     o.onboarding = {**(o.onboarding or {}), "first": True}
     db.commit()
-    return LoginOut(token=make_token(o.owner_id, "owner"), role="owner", id=o.owner_id, name=o.name, face_id_set_up=False)
+    return LoginOut(token=pending_token(o.owner_id, "owner"), role="owner", id=o.owner_id, name=o.name, face_id_set_up=False)
 
 
 class StaffRequestIn(BaseModel):
@@ -236,6 +241,7 @@ def reset_demo(u: User = Depends(require("mgmt"))):
 
 
 from .actions import router as actions_router  # noqa: E402
+app.include_router(mfa_router)
 app.include_router(actions_router)
 from .dbviewer import router as dbviewer_router  # noqa: E402
 app.include_router(dbviewer_router)
