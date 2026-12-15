@@ -9,7 +9,13 @@ if URL.startswith("postgres://"):
 elif URL.startswith("postgresql://"):
     URL = URL.replace("postgresql://", "postgresql+psycopg://", 1)
 
-engine = create_engine(URL, pool_pre_ping=True, **({"connect_args": {"check_same_thread": False}} if URL.startswith("sqlite") else {}))
+if URL.startswith("sqlite"):
+    engine = create_engine(URL, connect_args={"check_same_thread": False})
+else:
+    # Serverless (Vercel): no long-lived pool; Supabase's pooler keeps the real connections.
+    # prepare_threshold=None because the transaction pooler does not support prepared statements.
+    from sqlalchemy.pool import NullPool
+    engine = create_engine(URL, poolclass=NullPool, connect_args={"prepare_threshold": None})
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 

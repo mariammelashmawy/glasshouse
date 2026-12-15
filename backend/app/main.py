@@ -187,6 +187,14 @@ def staff_request(body: StaffRequestIn, db: Session = Depends(get_db)):
     return {"status": "waiting for Management approval"}
 
 
+# ---------- Daily job (Vercel cron, 06:00 Cairo) ----------
+@app.get("/cron/daily", include_in_schema=False)
+def cron_daily(authorization: str = Header(None)):
+    if os.environ.get("CRON_SECRET") and authorization != f"Bearer {os.environ['CRON_SECRET']}":
+        raise HTTPException(401, "Not allowed")
+    return {"status": "ok"}  # delay detection and reminders are added with the role endpoints
+
+
 # ---------- Admin ----------
 @app.post("/admin/reset-demo", tags=["Admin"], summary="Restore the demo data, re-dated to today")
 def reset_demo(u: User = Depends(require("mgmt"))):
