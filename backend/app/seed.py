@@ -66,16 +66,6 @@ def seed(db: Session, today: date | None = None):
                 password_hash=pw, active=False, requested_on=D("2026-11-22")))
     db.flush()
 
-    for pid, name, city, br, start, deliv, lat, lng in [
-            ("KH", "Kandil Heights", "New Cairo", "NC", "2024-11-01", "2028-12-31", 30.02618, 31.49127),
-            ("TG", "The Groves", "Sheikh Zayed", "SZ", "2025-06-01", "2029-09-30", 30.04592, 30.97348)]:
-        add(M.Project(project_id=pid, name=name, city=city, start_date=D(start), delivery_date=D(deliv),
-                      latitude=lat, longitude=lng, added_by="MD-001"))
-        db.flush()
-        add(M.ProjectBranch(project_id=pid, branch_id=br, since=D(start)))
-        for t in "ABC":
-            add(M.ProjectType(project_id=pid, type_id=t))
-
     for tid, (name, desc, area, ver, w, dur, specs) in TYPES.items():
         add(M.UnitType(type_id=tid, name=name, description=desc, area_m2=area, version=ver, specs=specs))
         db.flush()
@@ -86,6 +76,16 @@ def seed(db: Session, today: date | None = None):
             for k, c in enumerate(cs):
                 add(M.CheckItem(type_id=tid, seq=i, check_no=k, text=c))
     db.flush()
+
+    for pid, name, city, br, start, deliv, lat, lng in [
+            ("KH", "Kandil Heights", "New Cairo", "NC", "2024-11-01", "2028-12-31", 30.02618, 31.49127),
+            ("TG", "The Groves", "Sheikh Zayed", "SZ", "2025-06-01", "2029-09-30", 30.04592, 30.97348)]:
+        add(M.Project(project_id=pid, name=name, city=city, start_date=D(start), delivery_date=D(deliv),
+                      latitude=lat, longitude=lng, added_by="MD-001"))
+        db.flush()
+        add(M.ProjectBranch(project_id=pid, branch_id=br, since=D(start)))
+        for t in "ABC":
+            add(M.ProjectType(project_id=pid, type_id=t))
 
     plans = [("CASH", "Cash, paid in full", 100, 0, 1, 0, 0, "ABC"), ("P4M", "4 years, every month", 15, 4, 1, 48, 5, "BC"),
              ("P6Q", "6 years, every 3 months", 10, 6, 3, 24, 7, "ABC"), ("P8Q", "8 years, every 3 months", 5, 8, 3, 32, 7, "ABC"),
