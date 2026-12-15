@@ -14,7 +14,7 @@ Backend: `backend/app` (FastAPI, SQLAlchemy). Tables follow the write-up ERD (27
 Run: `cd backend && python3 -c "from app.db import reset_database; reset_database()" && uvicorn app.main:app`.
 Demo logins: OWN-1047/Omar#2026, OWN-1063/Rana#2026, SLS-118, ENG-204, ENG-311, CHF-001, FIN-207, MD-001 (all Glass#2026).
 
-Progress: Stage 2a seed ✅, 2b login/sign-up/staff request ✅ (passkeys todo), 2c role endpoints todo, 2d tests todo,
+Progress: 2a seed ✅ 2b login ✅ (passkeys todo) 2c actions+state ✅ (tests/smoke_flow.py) — NEXT: Stage 3 frontend wiring, DB viewer page, passkeys, pytest suite, reviewer guide.
 Stage 3 frontend wiring, 4 deploy, 5 live test + REVIEWER_GUIDE.md.
 Never change what the prototype does without asking the user.
 

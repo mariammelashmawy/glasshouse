@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from . import models as M
 from .db import get_db, reset_database, engine
 from .security import check_secret, hash_secret, make_token, read_token
+from .state import today
 
 TAGS = [
     {"name": "Health", "description": "Is the API up and connected to the database?"},
@@ -35,11 +36,14 @@ def _startup():
     """Create the tables and load the demo data the first time the API starts on an empty database."""
     from .models import Base
     from .db import SessionLocal
-    Base.metadata.create_all(engine)
     with SessionLocal() as db:
+        if engine.dialect.name == "postgresql":  # only one starting instance creates and fills the database
+            db.execute(text("select pg_advisory_xact_lock(4202)"))
+        Base.metadata.create_all(db.connection())
         if not db.get(M.Setting, "seeded_on"):
             from .seed import seed
             seed(db)
+        db.commit()
 
 
 app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("CORS_ORIGINS", "*").split(","),
@@ -85,7 +89,7 @@ def health(db: Session = Depends(get_db)):
     db.execute(text("select 1"))
     seeded = db.get(M.Setting, "seeded_on")
     return {"api": "up", "database": "connected", "engine": engine.dialect.name, "demo_data_loaded_on": seeded.value if seeded else None,
-            "today": str(date.today())}
+            "today": str(today())}
 
 
 # ---------- Auth ----------
@@ -111,7 +115,7 @@ def login(body: LoginIn, db: Session = Depends(get_db)):
             raise HTTPException(403, "This account is not active yet. Press Sign up → New property owner and enter your access code.")
         if not check_secret(body.password, o.password_hash):
             raise HTTPException(401, "The ID or password is not correct.")
-        o.last_login = date.today(); db.commit()
+        o.last_login = today(); db.commit()
         return LoginOut(token=make_token(o.owner_id, "owner"), role="owner", id=o.owner_id, name=o.name, face_id_set_up=o.face_enrolled)
     s = db.scalar(select(M.Staff).where((M.Staff.employee_no == key.upper()) | (M.Staff.email == key.lower())))
     if s:
@@ -119,7 +123,7 @@ def login(body: LoginIn, db: Session = Depends(get_db)):
             raise HTTPException(403, "Your access request is waiting for approval by Management.")
         if not check_secret(body.password, s.password_hash):
             raise HTTPException(401, "The ID or password is not correct.")
-        s.last_login = date.today(); db.commit()
+        s.last_login = today(); db.commit()
         return LoginOut(token=make_token(s.employee_no, s.role_id), role=s.role_id, id=s.employee_no, name=s.name, face_id_set_up=s.face_enrolled)
     raise HTTPException(401, "The ID or password is not correct.")
 
@@ -141,7 +145,7 @@ def _check_code(db, owner_id, code):
     o = db.get(M.Owner, owner_id.strip().upper())
     if not o or o.active:
         raise HTTPException(400, "This owner ID has no waiting access code. If you already have an account, log in.")
-    if not o.code_sent_on or (date.today() - o.code_sent_on).days > CODE_DAYS:
+    if not o.code_sent_on or (today() - o.code_sent_on).days > CODE_DAYS:
         raise HTTPException(400, "This access code expired (codes last 1 month). Ask Sales to send you a new one.")
     if not check_secret(code.strip(), o.access_code_hash):
         raise HTTPException(400, "The access code is not correct.")
@@ -167,7 +171,7 @@ def signup_complete(body: SignupIn, db: Session = Depends(get_db)):
     if body.national_id.strip() != o.national_id:
         raise HTTPException(400, "The national ID does not match the one Sales entered. Please check it or contact Sales.")
     o.password_hash = hash_secret(body.password)
-    o.active, o.access_code_hash, o.last_login = True, None, date.today()
+    o.active, o.access_code_hash, o.last_login = True, None, today()
     o.onboarding = {**(o.onboarding or {}), "first": True}
     db.commit()
     return LoginOut(token=make_token(o.owner_id, "owner"), role="owner", id=o.owner_id, name=o.name, face_id_set_up=False)
@@ -188,8 +192,8 @@ def staff_request(body: StaffRequestIn, db: Session = Depends(get_db)):
     if db.get(M.Staff, body.employee_no.upper()) or db.scalar(select(M.Staff).where(M.Staff.email == body.email.lower())):
         raise HTTPException(400, "An account with this employee ID or email already exists.")
     db.add(M.Staff(employee_no=body.employee_no.upper(), name=body.name, email=body.email.lower(), role_id=body.role,
-                   password_hash=hash_secret(body.password), active=False, requested_on=date.today()))
-    db.add(M.StaffNote(to="mgmt", text="New staff registration waiting for approval: {n}.", params={"n": body.name}, sent_on=date.today()))
+                   password_hash=hash_secret(body.password), active=False, requested_on=today()))
+    db.add(M.StaffNote(to="mgmt", text="New staff registration waiting for approval: {n}.", params={"n": body.name}, sent_on=today()))
     db.commit()
     return {"status": "waiting for Management approval"}
 
@@ -227,7 +231,7 @@ def cron_daily(authorization: str = Header(None)):
 @app.post("/admin/reset-demo", tags=["Admin"], summary="Restore the demo data, re-dated to today")
 def reset_demo(u: User = Depends(require("mgmt"))):
     reset_database()
-    return {"status": "demo data restored", "today": str(date.today())}
+    return {"status": "demo data restored", "today": str(today())}
 
 
 from .actions import router as actions_router  # noqa: E402

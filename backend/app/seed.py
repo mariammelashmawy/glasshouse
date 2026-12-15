@@ -40,7 +40,9 @@ ROLES = [("owner", "Customer (property owner)", "العميل (مالك الوح
 
 
 def seed(db: Session, today: date | None = None):
-    today = today or date.today()
+    if not today:
+        from .state import today as cairo_today
+        today = cairo_today()
     shift = today - PROTO_TODAY
     D = lambda s: (date.fromisoformat(s) + shift) if s else None
     DT = lambda s: datetime.fromisoformat(s) + shift if s else None
