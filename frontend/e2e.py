@@ -9,7 +9,7 @@ async def second_step(pg, login, use_passkey=False):
     if use_passkey:
         await pg.click('[data-a="faceDemo"]'); await pg.wait_for_timeout(6000); return
     await pg.click('[data-a="faceCode"]'); await pg.wait_for_timeout(3000)
-    await pg.click('[data-a="fillCode"]'); await pg.click('form[data-f="faceCode"] button.primary'); await pg.wait_for_timeout(5000)
+    await pg.click('[data-a="fillCode"]'); await pg.click('form[data-f="faceCode"] button.primary'); await pg.wait_for_timeout(10000)
 
 
 async def passkey_test(b):
