@@ -17,3 +17,19 @@ Demo logins: OWN-1047/Omar#2026, OWN-1063/Rana#2026, SLS-118, ENG-204, ENG-311, 
 Progress: Stage 2a seed ✅, 2b login/sign-up/staff request ✅ (passkeys todo), 2c role endpoints todo, 2d tests todo,
 Stage 3 frontend wiring, 4 deploy, 5 live test + REVIEWER_GUIDE.md.
 Never change what the prototype does without asking the user.
+
+## Build method (Stage 2c + 3), decided 16 Dec
+- Live: API https://glasshouse-api-kappa.vercel.app (Vercel project prj_It1Pysebjq0dR6cRh9t9ZvVecBCj, auto-deploys on push to main,
+  root `backend`, entry `backend/index.py`). DB = Supabase (ref jeazmrexdxjnbiwpftaq, transaction pooler :6543). Secrets only in
+  Vercel env + ~/.glasshouse/secrets.env (never commit). Test locally on real Postgres before every push:
+  `su pgtest -c "/usr/lib/postgresql/16/bin/pg_ctl -D /tmp/pgd -o '-p 5433 -k /tmp' start"`, DATABASE_URL=postgresql://postgres@localhost:5433/postgres
+- READ side: `GET /state` returns the prototype's `S` object (same field names: villas, owners, inst, tickets, extras, crm, reports,
+  alerts, notices, staffNotes, chiefChat, compliance, surveys, surveyDue, plans, types, projects, branches, staff, pendingStaff,
+  integration, company, scheduled, delayLog...) built from the DB and FILTERED BY ROLE (owner sees only own units/data; guest only
+  Available units). Secrets (pw, codes) never sent.
+- WRITE side: one documented endpoint per prototype mutation (64 `save()` sites in prototype.html), grouped by Swagger tag per role,
+  re-implementing the prototype's rule server-side (notify/staffNote included), with role checks.
+- FRONTEND: `frontend/index.html` = prototype.html with seed()/localStorage replaced by `await loadState()` after login, and each
+  mutation body replaced by `await api(path, body)` then reload state + render(). UI-only state (ui.*, view) stays in the page.
+  TODAY comes from the server (Africa/Cairo date).
+- Prototype handler regions (prototype line numbers): click/change/submit at ~1955, 2206, 2279, 2369, 2460, 2478 (later layers override earlier).
