@@ -15,6 +15,7 @@ from .security import check_secret, hash_secret, make_token, read_token
 TAGS = [
     {"name": "Health", "description": "Is the API up and connected to the database?"},
     {"name": "Auth", "description": "One login for everyone: the account decides the role. Owners sign up only with the access code from Sales; employees request access and Management approves."},
+    {"name": "State", "description": "Read the data each screen shows. The server filters it by role: an owner never receives another owner's data."},
     {"name": "Admin", "description": "Reset the demo data (Management only)."},
 ]
 app = FastAPI(title="Glasshouse API", version="1.0.0",
@@ -185,6 +186,21 @@ def staff_request(body: StaffRequestIn, db: Session = Depends(get_db)):
     db.add(M.StaffNote(to="mgmt", text="New staff registration waiting for approval: {n}.", params={"n": body.name}, sent_on=date.today()))
     db.commit()
     return {"status": "waiting for Management approval"}
+
+
+# ---------- State (what the screens read) ----------
+@app.get("/state", tags=["State"], summary="Everything the logged-in user's screens show, filtered by role")
+def state(u: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Owners receive only their own units, payments, requests and notices. Staff receive the company data their screens need.
+    Passwords and access codes are never included."""
+    from .state import build_state
+    return build_state(db, u.role, u.id)
+
+
+@app.get("/state/guest", tags=["State"], summary="What a prospective buyer (guest, no account) can see: Available units only")
+def state_guest(db: Session = Depends(get_db)):
+    from .state import build_state
+    return build_state(db, "guest", None)
 
 
 # ---------- Daily job (Vercel cron, 06:00 Cairo) ----------
