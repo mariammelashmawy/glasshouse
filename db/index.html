@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glasshouse database (read-only)</title>
+<style>
+:root{--night:#0C1519;--pane:rgba(214,232,236,.06);--edge:rgba(214,232,236,.14);--ivory:#EEE9DF;--smoke:#93A2A6;--gold:#CDB07A;--ok:#86B89B}
+*{box-sizing:border-box}body{margin:0;background:var(--night);color:var(--ivory);font:14px/1.5 "Helvetica Neue",Arial,sans-serif}
+header{padding:18px 26px;border-bottom:1px solid var(--edge);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+h1{font:500 22px Georgia,serif;margin:0;letter-spacing:.3px}.muted{color:var(--smoke)}.pill{font-size:12px;border:1px solid rgba(134,184,155,.5);color:var(--ok);border-radius:99px;padding:2px 10px}
+.wrap{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 70px)}aside{border-right:1px solid var(--edge);padding:14px;overflow:auto;max-height:calc(100vh - 70px)}
+aside h4{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--gold);margin:16px 6px 6px}
+aside button{display:flex;justify-content:space-between;width:100%;text-align:left;background:none;border:1px solid transparent;color:var(--ivory);padding:7px 9px;border-radius:8px;cursor:pointer;font:inherit}
+aside button:hover,aside button.on{background:var(--pane);border-color:var(--edge)}aside small{color:var(--smoke)}
+main{padding:18px 24px;overflow:auto;min-width:0}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:7px 9px;border-bottom:1px solid rgba(214,232,236,.08);text-align:left;vertical-align:top;max-width:340px;overflow-wrap:anywhere}
+th{color:var(--smoke);font-weight:500;position:sticky;top:0;background:var(--night)}.k{font-size:10px;border-radius:4px;padding:1px 5px;margin-left:4px}.pk{background:rgba(205,176,122,.25);color:#F0DCAE}.fk{background:rgba(127,166,172,.25);color:#BFD6DA}
+input,button.b{font:inherit;color:inherit;background:rgba(5,10,12,.5);border:1px solid var(--edge);border-radius:8px;padding:8px 11px}button.b{cursor:pointer;background:var(--pane)}
+.card{border:1px solid var(--edge);border-radius:12px;padding:16px;background:var(--pane);margin-bottom:16px}.login{max-width:420px;margin:12vh auto}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.cols{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}.col{border:1px solid var(--edge);border-radius:6px;padding:3px 8px;font-size:12px}
+.mermaid{background:#f6f1e6;border-radius:12px;padding:10px;overflow:auto}@media(max-width:800px){.wrap{grid-template-columns:1fr}aside{max-height:none;border-right:0;border-bottom:1px solid var(--edge)}}
+</style>
+</head>
+<body>
+<header><h1>Glasshouse database</h1><span class="pill" id="ro">read-only</span><span class="muted" id="who"></span></header>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>window.GLASSHOUSE_API = "https://jeazmrexdxjnbiwpftaq.supabase.co/functions/v1/api";</script>
+<script>
+let PW = sessionStorage.getItem("gh-viewer") || "", TABLES = [], cur = null, off = 0, q = "";
+const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function get(p) { const r = await fetch(window.GLASSHOUSE_API + p, { headers: { "X-Viewer-Password": PW } }); const d = await r.json(); if (!r.ok) throw new Error(d.detail || r.status); return d }
+function login(err) {
+  $("#app").innerHTML = `<form class="card login" id="lf"><h3 style="margin-top:0">Reviewer access</h3><p class="muted">Browse every table of the live Glasshouse database. This page connects with a database user that can only read, so nothing can be changed here.</p>
+  <div class="row"><input id="pw" type="password" placeholder="Reviewer password" style="flex:1" autofocus><button class="b">Open</button></div>${err ? `<p style="color:#E07F72">${esc(err)}</p>` : ""}</form>`;
+  $("#lf").onsubmit = e => { e.preventDefault(); PW = $("#pw").value; sessionStorage.setItem("gh-viewer", PW); start() };
+}
+async function start() {
+  try { const d = await get("/dbviewer/tables"); TABLES = d.tables; $("#who").textContent = `connected as ${d.connected_as} · read-only transactions: ${d.read_only ? "yes" : "no"}` }
+  catch (e) { return login(PW ? e.message : "") }
+  const areas = [...new Set(TABLES.map(t => t.area))];
+  $("#app").innerHTML = `<div class="wrap"><aside><button id="erdb" class="on"><b>ER diagram</b><small>${TABLES.filter(t => t.erd).length} entities</small></button>${areas.map(a => `<h4>${esc(a)}</h4>` + TABLES.filter(t => t.area === a).map(t => `<button data-t="${t.name}"><span>${t.name}</span><small>${t.rows}</small></button>`).join("")).join("")}</aside><main id="main"></main></div>`;
+  document.querySelectorAll("aside [data-t]").forEach(b => b.onclick = () => { cur = b.dataset.t; off = 0; q = ""; show() });
+  $("#erdb").onclick = showErd; showErd();
+}
+function mark(btn) { document.querySelectorAll("aside button").forEach(b => b.classList.toggle("on", b === btn)) }
+async function showErd() {
+  mark($("#erdb")); const d = await get("/dbviewer/erd");
+  $("#main").innerHTML = `<div class="card"><h3 style="margin-top:0">Entity relationship diagram</h3><p class="muted">Generated live from the database's own table definitions: the ${TABLES.filter(t => t.erd).length} entities of the proposal's ERD (section 5) with their primary keys (PK), foreign keys (FK) and unique fields (UK). The supporting tables in the list are extra tables the app needs (CRM inbox, passkeys, email log…).</p></div><pre class="mermaid">${esc(d.mermaid)}</pre>`;
+  mermaid.initialize({ startOnLoad: false, theme: "neutral", er: { useMaxWidth: false } }); await mermaid.run({ querySelector: ".mermaid" });
+}
+async function show() {
+  const t = TABLES.find(x => x.name === cur); mark(document.querySelector(`aside [data-t="${cur}"]`));
+  const d = await get(`/dbviewer/tables/${cur}?offset=${off}&limit=50&q=${encodeURIComponent(q)}`);
+  $("#main").innerHTML = `<div class="row" style="justify-content:space-between"><div><h2 style="margin:0;font:500 22px Georgia,serif">${cur}</h2><span class="muted">${t.erd ? "ERD entity" : "Supporting table"} · ${d.total} rows</span></div>
+   <form id="sf" class="row"><input id="q" placeholder="Search this table" value="${esc(q)}"><button class="b">Search</button></form></div>
+   <div class="cols">${t.columns.map(c => `<span class="col">${c.name} <span class="muted">${c.type}</span>${c.pk ? '<span class="k pk">PK</span>' : ""}${c.fk ? `<span class="k fk" title="→ ${c.fk}">FK → ${c.fk}</span>` : ""}${c.unique ? '<span class="k pk">UQ</span>' : ""}</span>`).join("")}</div>
+   <div style="overflow:auto"><table><thead><tr>${d.columns.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>${d.rows.map(r => `<tr>${r.map(v => `<td>${v === null ? '<span class="muted">—</span>' : esc(typeof v === "object" ? JSON.stringify(v) : v)}</td>`).join("")}</tr>`).join("") || `<tr><td class="muted">No rows</td></tr>`}</tbody></table></div>
+   <div class="row" style="margin-top:12px"><button class="b" id="pv" ${off ? "" : "disabled"}>← Previous</button><span class="muted">${d.total ? off + 1 : 0}–${Math.min(off + 50, d.total)} of ${d.total}</span><button class="b" id="nx" ${off + 50 < d.total ? "" : "disabled"}>Next →</button></div>`;
+  $("#sf").onsubmit = e => { e.preventDefault(); q = $("#q").value; off = 0; show() };
+  $("#pv").onclick = () => { off = Math.max(0, off - 50); show() }; $("#nx").onclick = () => { off += 50; show() };
+}
+PW ? start() : login();
+</script>
+</body>
+</html>
