@@ -601,9 +601,10 @@ def sales_term_src(b: TermSrcIn, u=Depends(_req(SALES)), db: Session = Depends(g
 
 
 # ---------- Engineer on site ----------
-@router.post("/engineer/reports", tags=["Engineer on site"], summary="Report progress for one or more same-type units, with sealed photos")
+@router.post("/engineer/reports", tags=["Engineer on site"], summary="Report progress for one or more same-type units, with the quality checks done and sealed photos")
 async def engineer_report(unit: str = Form(..., examples=["KH-V07"]), option: int = Form(..., ge=0, le=4, description="0 started, 1 quarter, 2 half, 3 three quarters, 4 complete"),
                           also: list[str] = Form(default=[]), latitude: Optional[float] = Form(None), longitude: Optional[float] = Form(None),
+                          checks: str = Form("", description="Quality checks of the stage the engineer did, as check numbers, e.g. 0,1,2. Glasshouse checks every report automatically: all checks done for a finished stage, sealed photos, GPS on the project site, the current standard version and the previous milestone confirmed."),
                           photos: list[UploadFile] = File(default=[]), u=Depends(_req(ENG)), db: Session = Depends(get_db)):
     from .storage import save_photo
     note, pct = OPTS[option]
@@ -687,7 +688,7 @@ def split_report(rid):
     return unit, int(seq), datetime.fromisoformat(at)
 
 
-@router.post("/chief/reports/{rid}/confirm", tags=["Chief Engineer"], summary="Confirm a report: owners see it; a finished milestone adds its weight")
+@router.post("/chief/reports/{rid}/confirm", tags=["Chief Engineer"], summary="Confirm a compliant report: owners see it; a finished milestone adds its weight. A report that fails the automatic compliance check is refused (400): send the comment instead.")
 def chief_confirm(rid: str, u=Depends(_req(CHIEF)), db: Session = Depends(get_db)):
     unit_id, seq, at = split_report(rid)
     unit = get_or_404(db, M.Unit, unit_id, "Unit")
@@ -725,7 +726,7 @@ class ReturnIn(BaseModel):
     comment: str = Field(..., examples=["Add the cube test results for the last pour."])
 
 
-@router.post("/chief/reports/{rid}/return", tags=["Chief Engineer"], summary="Return a report to the engineer with a comment")
+@router.post("/chief/reports/{rid}/return", tags=["Chief Engineer"], summary="Send the comment to the engineer (for a non-compliant report Glasshouse writes it; the Chief Engineer can edit it)")
 def chief_return(rid: str, b: ReturnIn, u=Depends(_req(CHIEF)), db: Session = Depends(get_db)):
     unit_id, seq, at = split_report(rid)
     unit = get_or_404(db, M.Unit, unit_id, "Unit")

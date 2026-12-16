@@ -7,12 +7,12 @@ BEGIN
     ('NC', 'New Cairo branch', '90th Street, Fifth Settlement', 30.02618, 31.49127),
     ('SZ', 'Sheikh Zayed branch', 'Arkan Plaza', 30.04592, 30.97348);
   INSERT INTO owner ("owner_id", "national_id", "name", "mobile", "email", "language", "password_hash", "face_enrolled", "access_code_hash", "code_sent_on", "active", "since", "last_login", "onboarding") VALUES
-    ('OWN-1047', '28803120101234', 'Omar Hassan', '01001234567', 'omar.hassan@example.com', 'en', '$2b$10$dNC7RAHuD04l8w4ornXOe.ZqSmoS1xJPAI0.WxQXoUAy1/QkVbC2S', FALSE, NULL, NULL, TRUE, (DATE '2025-01-12' + s), (DATE '2026-11-22' + s), '{"call": true, "walk": true, "first": true, "face": true}'::json),
-    ('OWN-1052', '29107250102345', 'Nadine Farouk', '01009876543', 'nadine.f@example.com', 'en', '$2b$10$V0Wvdn8lxxbplZ8DNRvSseYd4RF6NAt2XiMvJGPPMY7G6uhY44CTK', FALSE, NULL, NULL, TRUE, (DATE '2025-02-03' + s), (DATE '2026-11-12' + s), '{"call": true, "walk": true, "first": true, "face": true}'::json),
-    ('OWN-1058', '28501010103456', 'Sherif Mostafa', '01117654321', 'sherif.m@example.com', 'en', '$2b$10$1nmW2nDnEyNg5wqGeu3lbuktW5Qh0SiKzM940AThQcfJ1Ah7gLczi', FALSE, NULL, NULL, TRUE, (DATE '2024-10-21' + s), (DATE '2026-11-20' + s), '{"call": true, "walk": true, "first": true, "face": true}'::json),
-    ('OWN-1063', '29304150104567', 'Rana Adel', '01223344556', 'rana.adel@example.com', 'en', '$2b$10$dGr59Z1gBbsSDLMWMM.hr.HdPM0fRhZCP77aamYshvPla44pArO.a', FALSE, NULL, NULL, TRUE, (DATE '2025-06-09' + s), (DATE '2026-11-18' + s), '{"call": true, "walk": false, "first": true, "face": true}'::json),
-    ('OWN-1080', '29208080104455', 'Hany Lotfy', '01277788899', 'hany.lotfy@example.com', 'en', NULL, FALSE, '$2b$10$zfR0V1IqxsFjGju6T2XF8eWGPa7PMOe9dgPk4uTJvyZi/vN2EInXu', (DATE '2026-10-12' + s), FALSE, (DATE '2026-10-12' + s), NULL, '{"call": true, "walk": false, "first": false, "face": false}'::json),
-    ('OWN-1071', '28909090105678', 'Khaled Mahmoud', '01556677889', 'khaled.m@example.com', 'en', NULL, FALSE, '$2b$10$7.UqYD4kkRK7n5gj7TWxAuDELhVqB3ot3Mst5wMKYgcf64gwdQjbm', (DATE '2026-11-10' + s), FALSE, (DATE '2025-07-30' + s), NULL, '{"call": true, "walk": false, "first": false, "face": false}'::json);
+    ('OWN-1047', '28803120101234', 'Omar Hassan', '01001234567', 'omar.hassan@example.com', 'en', '$2b$10$YPWTt64rjYKWwlczxxAu.O7sstVW22U2rTH2gziv6VZNSEsxA2J5i', FALSE, NULL, NULL, TRUE, (DATE '2025-01-12' + s), (DATE '2026-11-22' + s), '{"call": true, "walk": true, "first": true, "face": true}'::json),
+    ('OWN-1052', '29107250102345', 'Nadine Farouk', '01009876543', 'nadine.f@example.com', 'en', '$2b$10$bAUb92GKmiCCXMgbntdiyeFQ2uA2ye41jfKzktD.z0MQJ87BTq.ze', FALSE, NULL, NULL, TRUE, (DATE '2025-02-03' + s), (DATE '2026-11-12' + s), '{"call": true, "walk": true, "first": true, "face": true}'::json),
+    ('OWN-1058', '28501010103456', 'Sherif Mostafa', '01117654321', 'sherif.m@example.com', 'en', '$2b$10$CCrRRm./LlMH/XR5LQ0BvOUj0wH8EI2mjoryVYn.aMEzRYJizfy1S', FALSE, NULL, NULL, TRUE, (DATE '2024-10-21' + s), (DATE '2026-11-20' + s), '{"call": true, "walk": true, "first": true, "face": true}'::json),
+    ('OWN-1063', '29304150104567', 'Rana Adel', '01223344556', 'rana.adel@example.com', 'en', '$2b$10$YXSJm9FpT9AoMjcTaqcOAOGWrvp4wIsO6rK31iHMP.lR.8R.n4l62', FALSE, NULL, NULL, TRUE, (DATE '2025-06-09' + s), (DATE '2026-11-18' + s), '{"call": true, "walk": false, "first": true, "face": true}'::json),
+    ('OWN-1080', '29208080104455', 'Hany Lotfy', '01277788899', 'hany.lotfy@example.com', 'en', NULL, FALSE, '$2b$10$yMV2XqnafDtvfV8r6D5Re.s.ahei5yIHj8d4loaPuBdYkUSmfUjJO', (DATE '2026-10-12' + s), FALSE, (DATE '2026-10-12' + s), NULL, '{"call": true, "walk": false, "first": false, "face": false}'::json),
+    ('OWN-1071', '28909090105678', 'Khaled Mahmoud', '01556677889', 'khaled.m@example.com', 'en', NULL, FALSE, '$2b$10$SEJjUideydm9Q8h8d.fFtugyjS0qmV8Y8JdiTFOFBhKn76HSPN822', (DATE '2026-11-10' + s), FALSE, (DATE '2025-07-30' + s), NULL, '{"call": true, "walk": false, "first": false, "face": false}'::json);
   INSERT INTO payment_plan ("plan_id", "name", "down_pct", "years", "every_months", "grace_days", "max_installments", "source") VALUES
     ('CASH', 'Cash, paid in full', 100, 0, 1, 0, 0, 'glasshouse'),
     ('P4M', '4 years, every month', 15, 4, 1, 5, 48, 'glasshouse'),
@@ -121,13 +121,13 @@ BEGIN
     ('mgmt', 'Dashboard', 'full'),
     ('mgmt', 'Access management', 'full');
   INSERT INTO staff ("employee_no", "name", "email", "mobile", "role_id", "branch_id", "project_id", "password_hash", "face_enrolled", "active", "requested_on", "last_login") VALUES
-    ('SLS-118', 'Nour Adel', 'nour.adel@kandil.com', '0100 555 1180', 'sales', 'NC', NULL, '$2b$10$q5pZpkeec4Kcr2p5KyEPbehY5RzH9C.5/Qbi.vOpngQjCpELiU.r.', FALSE, TRUE, NULL, (DATE '2026-11-24' + s)),
-    ('ENG-204', 'Eng. Karim Fathy', 'karim.fathy@kandil.com', '0100 555 2041', 'engineer', NULL, 'KH', '$2b$10$q5pZpkeec4Kcr2p5KyEPbehY5RzH9C.5/Qbi.vOpngQjCpELiU.r.', FALSE, TRUE, NULL, (DATE '2026-11-24' + s)),
-    ('ENG-311', 'Eng. Youssef Samir', 'youssef.samir@kandil.com', '0100 555 3112', 'engineer', NULL, 'TG', '$2b$10$q5pZpkeec4Kcr2p5KyEPbehY5RzH9C.5/Qbi.vOpngQjCpELiU.r.', FALSE, TRUE, NULL, (DATE '2026-11-24' + s)),
-    ('CHF-001', 'Eng. Laila Mansour', 'laila.mansour@kandil.com', '0100 555 0010', 'chief', NULL, NULL, '$2b$10$q5pZpkeec4Kcr2p5KyEPbehY5RzH9C.5/Qbi.vOpngQjCpELiU.r.', FALSE, TRUE, NULL, (DATE '2026-11-24' + s)),
-    ('FIN-207', 'Dina Ragab', 'dina.ragab@kandil.com', '0100 555 2070', 'finance', NULL, NULL, '$2b$10$q5pZpkeec4Kcr2p5KyEPbehY5RzH9C.5/Qbi.vOpngQjCpELiU.r.', FALSE, TRUE, NULL, (DATE '2026-11-24' + s)),
-    ('MD-001', 'Tarek Kandil', 'tarek.kandil@kandil.com', '0100 555 0001', 'mgmt', NULL, NULL, '$2b$10$q5pZpkeec4Kcr2p5KyEPbehY5RzH9C.5/Qbi.vOpngQjCpELiU.r.', FALSE, TRUE, NULL, (DATE '2026-11-24' + s)),
-    ('ENG-322', 'Eng. Mariam Salah', 'mariam.salah@kandil.com', NULL, 'engineer', NULL, NULL, '$2b$10$q5pZpkeec4Kcr2p5KyEPbehY5RzH9C.5/Qbi.vOpngQjCpELiU.r.', FALSE, FALSE, (DATE '2026-11-22' + s), NULL);
+    ('SLS-118', 'Nour Adel', 'nour.adel@kandil.com', '0100 555 1180', 'sales', 'NC', NULL, '$2b$10$OjB41litXxXajMxTj1LuAOeo2y/nO5Bh9xcrtdjnWuqPhQDtoMb/a', FALSE, TRUE, NULL, (DATE '2026-11-24' + s)),
+    ('ENG-204', 'Eng. Karim Fathy', 'karim.fathy@kandil.com', '0100 555 2041', 'engineer', NULL, 'KH', '$2b$10$OjB41litXxXajMxTj1LuAOeo2y/nO5Bh9xcrtdjnWuqPhQDtoMb/a', FALSE, TRUE, NULL, (DATE '2026-11-24' + s)),
+    ('ENG-311', 'Eng. Youssef Samir', 'youssef.samir@kandil.com', '0100 555 3112', 'engineer', NULL, 'TG', '$2b$10$OjB41litXxXajMxTj1LuAOeo2y/nO5Bh9xcrtdjnWuqPhQDtoMb/a', FALSE, TRUE, NULL, (DATE '2026-11-24' + s)),
+    ('CHF-001', 'Eng. Laila Mansour', 'laila.mansour@kandil.com', '0100 555 0010', 'chief', NULL, NULL, '$2b$10$OjB41litXxXajMxTj1LuAOeo2y/nO5Bh9xcrtdjnWuqPhQDtoMb/a', FALSE, TRUE, NULL, (DATE '2026-11-24' + s)),
+    ('FIN-207', 'Dina Ragab', 'dina.ragab@kandil.com', '0100 555 2070', 'finance', NULL, NULL, '$2b$10$OjB41litXxXajMxTj1LuAOeo2y/nO5Bh9xcrtdjnWuqPhQDtoMb/a', FALSE, TRUE, NULL, (DATE '2026-11-24' + s)),
+    ('MD-001', 'Tarek Kandil', 'tarek.kandil@kandil.com', '0100 555 0001', 'mgmt', NULL, NULL, '$2b$10$OjB41litXxXajMxTj1LuAOeo2y/nO5Bh9xcrtdjnWuqPhQDtoMb/a', FALSE, TRUE, NULL, (DATE '2026-11-24' + s)),
+    ('ENG-322', 'Eng. Mariam Salah', 'mariam.salah@kandil.com', NULL, 'engineer', NULL, NULL, '$2b$10$OjB41litXxXajMxTj1LuAOeo2y/nO5Bh9xcrtdjnWuqPhQDtoMb/a', FALSE, FALSE, (DATE '2026-11-22' + s), NULL);
   INSERT INTO standard_milestone ("type_id", "seq", "name", "weight_pct", "months") VALUES
     ('A', 0, 'Excavation', 5, 2),
     ('A', 1, 'Foundations', 10, 4),
@@ -291,9 +291,9 @@ BEGIN
     ('KP-2026-0755', 'KH-V03', 'OWN-1080', 'P6Q', '5650000', (DATE '2026-10-12' + s), 'SLS-118', 'crm'),
     ('KP-2025-0588', 'TG-V11', 'OWN-1047', 'P4M', '4200000', (DATE '2025-06-01' + s), 'SLS-118', 'crm');
   INSERT INTO crm_contract ("crm_id", "name", "national_id", "mobile", "email", "unit_id", "contract_no", "signed_on", "imported_at", "code_hash") VALUES
-    ('crm1', 'Salma Ezz', '29502020106789', '01112223344', 'salma.ezz@example.com', 'KH-V12', 'KP-2026-0702', (DATE '2026-11-20' + s), (TIMESTAMP '2026-11-20 09:00:00' + s * INTERVAL '1 day'), '$2b$10$ravzU0Nu/Ce72s.1F/ZJjet9YHIXajuljlC/xsZpQ/juk1XC1fowO'),
-    ('crm2', 'Rana Adel', '29304150104567', '01223344556', 'rana.adel@example.com', 'TG-V04', 'KP-2026-0718', (DATE '2026-11-21' + s), (TIMESTAMP '2026-11-21 09:00:00' + s * INTERVAL '1 day'), '$2b$10$i/ay.n.6IUN.WwkNC5hkquv0guzpaCjSOn.6HTRkQJMRUzJIQl8FO'),
-    ('crm3', 'Omar Hassan', '28803120101234', '01001234567', 'omar.hassan@example.com', 'TG-V15', 'KP-2026-0731', (DATE '2026-11-23' + s), (TIMESTAMP '2026-11-23 09:00:00' + s * INTERVAL '1 day'), '$2b$10$kRk/KA5FExj6tPe/Ky0X1.75wl7KngCy0kTwikE863N9BhJMzMjUC');
+    ('crm1', 'Salma Ezz', '29502020106789', '01112223344', 'salma.ezz@example.com', 'KH-V12', 'KP-2026-0702', (DATE '2026-11-20' + s), (TIMESTAMP '2026-11-20 09:00:00' + s * INTERVAL '1 day'), '$2b$10$UQ5K4P6YezkvN7puy/0jruBA4g41eKrtFhUA1.39Jq4a0H97oKoRW'),
+    ('crm2', 'Rana Adel', '29304150104567', '01223344556', 'rana.adel@example.com', 'TG-V04', 'KP-2026-0718', (DATE '2026-11-21' + s), (TIMESTAMP '2026-11-21 09:00:00' + s * INTERVAL '1 day'), '$2b$10$hdZEJyaP2LtfkfUV5EUSVu3nJQ101i66V/48MOcCEFlNmixZFm8E2'),
+    ('crm3', 'Omar Hassan', '28803120101234', '01001234567', 'omar.hassan@example.com', 'TG-V15', 'KP-2026-0731', (DATE '2026-11-23' + s), (TIMESTAMP '2026-11-23 09:00:00' + s * INTERVAL '1 day'), '$2b$10$HWdlSnOp6ekMdRnDmLl0V.u3ERHBUW00GYSIYduMScPeWxVYRxF5y');
   INSERT INTO notification ("owner_id", "sent_at", "kind", "unit_id", "text", "params", "channels", "read") VALUES
     ('OWN-1047', (TIMESTAMP '2026-11-02 09:00:00' + s * INTERVAL '1 day'), 'Stage confirmed: {s}. Your vil', 'KH-V07', 'Stage confirmed: {s}. Your villa is now {p}% complete.', '{"s": "MEP rough-in", "p": 55}'::json, 'app', TRUE),
     ('OWN-1047', (TIMESTAMP '2026-10-20 09:00:00' + s * INTERVAL '1 day'), 'Your change request "{t}" was ', 'KH-V07', 'Your change request "{t}" was approved. Extra cost: {a}. Please accept or decline it in Approvals.', '{"t": "Add a private pool in the rear garden", "a": 380000}'::json, 'app', FALSE),
@@ -787,12 +787,12 @@ BEGIN
     ('OWN-1058', (TIMESTAMP '2026-11-08 13:00:00' + s * INTERVAL '1 day'), (TIMESTAMP '2026-11-10 12:00:00' + s * INTERVAL '1 day'), 'SLS-118', 'Your change request was approved. Extra cost: EGP 22,000.', FALSE, NULL),
     ('OWN-1047', (TIMESTAMP '2026-10-05 19:30:00' + s * INTERVAL '1 day'), (TIMESTAMP '2026-10-05 19:30:00' + s * INTERVAL '1 day'), 'OWN-1047', 'A 4 × 8 m pool in the rear garden.', FALSE, NULL),
     ('OWN-1047', (TIMESTAMP '2026-10-05 19:30:00' + s * INTERVAL '1 day'), (TIMESTAMP '2026-10-20 12:00:00' + s * INTERVAL '1 day'), 'SLS-118', 'Your change request was approved. Extra cost: EGP 380,000. Please accept or decline it in Approvals.', FALSE, NULL);
-  INSERT INTO progress_report ("unit_id", "type_id", "seq", "sent_at", "engineer_no", "option", "pct", "note", "status", "reviewed_by", "reviewed_on", "comment") VALUES
-    ('KH-V08', 'A', 4, (TIMESTAMP '2026-11-21 10:00:00' + s * INTERVAL '1 day'), 'ENG-204', 'complete', 100, 'Electrical conduits and plumbing risers installed on both floors. Pressure test passed at 10 bar.', 'review', NULL, NULL, NULL),
-    ('TG-V09', 'B', 3, (TIMESTAMP '2026-11-22 10:00:00' + s * INTERVAL '1 day'), 'ENG-311', 'complete', 100, 'Block work finished including the 25 cm acoustic party wall. Openings checked against drawings.', 'review', NULL, NULL, NULL),
-    ('KH-V07', 'A', 5, (TIMESTAMP '2026-11-19 10:00:00' + s * INTERVAL '1 day'), 'ENG-204', 'update', 60, 'Plastering 60% done on the ground floor. First floor starts Sunday.', 'confirmed', 'CHF-001', (DATE '2026-11-20' + s), NULL),
-    ('KH-V07', 'A', 4, (TIMESTAMP '2026-10-30 10:00:00' + s * INTERVAL '1 day'), 'ENG-204', 'complete', 100, 'MEP rough-in complete. All circuits tested.', 'confirmed', 'CHF-001', (DATE '2026-11-02' + s), NULL),
-    ('TG-V03', 'A', 2, (TIMESTAMP '2026-11-14 10:00:00' + s * INTERVAL '1 day'), 'ENG-311', 'update', 35, 'Ground-floor columns poured. Waiting for concrete for the first slab.', 'returned', 'CHF-001', (DATE '2026-11-15' + s), 'Add the cube test results for the last pour.');
+  INSERT INTO progress_report ("unit_id", "type_id", "seq", "sent_at", "engineer_no", "option", "pct", "note", "status", "reviewed_by", "reviewed_on", "comment", "checks_done", "std_version") VALUES
+    ('KH-V08', 'A', 4, (TIMESTAMP '2026-11-21 10:00:00' + s * INTERVAL '1 day'), 'ENG-204', 'complete', 100, 'Electrical conduits and plumbing risers installed on both floors. Pressure test passed at 10 bar.', 'review', NULL, NULL, NULL, '[0, 1, 2]'::json, 3),
+    ('TG-V09', 'B', 3, (TIMESTAMP '2026-11-22 10:00:00' + s * INTERVAL '1 day'), 'ENG-311', 'complete', 100, 'Block work finished including the 25 cm acoustic party wall. Openings checked against drawings.', 'review', NULL, NULL, NULL, '[0, 1]'::json, 2),
+    ('KH-V07', 'A', 5, (TIMESTAMP '2026-11-19 10:00:00' + s * INTERVAL '1 day'), 'ENG-204', 'update', 60, 'Plastering 60% done on the ground floor. First floor starts Sunday.', 'confirmed', 'CHF-001', (DATE '2026-11-20' + s), NULL, '[0]'::json, 3),
+    ('KH-V07', 'A', 4, (TIMESTAMP '2026-10-30 10:00:00' + s * INTERVAL '1 day'), 'ENG-204', 'complete', 100, 'MEP rough-in complete. All circuits tested.', 'confirmed', 'CHF-001', (DATE '2026-11-02' + s), NULL, '[0, 1, 2]'::json, 3),
+    ('TG-V03', 'A', 2, (TIMESTAMP '2026-11-14 10:00:00' + s * INTERVAL '1 day'), 'ENG-311', 'update', 35, 'Ground-floor columns poured. Waiting for concrete for the first slab.', 'returned', 'CHF-001', (DATE '2026-11-15' + s), 'Add the cube test results for the last pour.', '[0]'::json, 3);
   INSERT INTO survey ("survey_id", "answered_at", "unit_id", "type_id", "seq", "owner_id", "score", "comment", "followed_up_by") VALUES
     (1, (TIMESTAMP '2026-01-10 12:00:00' + s * INTERVAL '1 day'), 'KH-V07', 'A', 0, 'OWN-1047', 5, '', NULL),
     (2, (TIMESTAMP '2026-02-03 12:00:00' + s * INTERVAL '1 day'), 'KH-V07', 'A', 1, 'OWN-1047', 5, 'Very clear updates.', NULL),
@@ -807,6 +807,22 @@ BEGIN
     (11, (TIMESTAMP '2026-09-07 12:00:00' + s * INTERVAL '1 day'), 'TG-V03', 'A', 0, 'OWN-1063', 4, '', NULL),
     (12, (TIMESTAMP '2026-10-01 12:00:00' + s * INTERVAL '1 day'), 'TG-V03', 'A', 1, 'OWN-1063', 2, 'Work stopped for weeks.', NULL),
     (13, (TIMESTAMP '2026-10-25 12:00:00' + s * INTERVAL '1 day'), 'TG-V11', 'C', 0, 'OWN-1047', 5, '', NULL);
+  INSERT INTO photo ("unit_id", "type_id", "seq", "sent_at", "photo_no", "file_url", "taken_at", "latitude", "longitude", "sha256") VALUES
+    ('KH-V08', 'A', 4, (TIMESTAMP '2026-11-21 10:00:00' + s * INTERVAL '1 day'), 0, NULL, (TIMESTAMP '2026-11-21 09:20:00' + s * INTERVAL '1 day'), 30.02618, 31.49127, '4b8dd19ab41d748c2a314f91355d06740e8332a943b1ccdb10940d89ad869e40'),
+    ('KH-V08', 'A', 4, (TIMESTAMP '2026-11-21 10:00:00' + s * INTERVAL '1 day'), 1, NULL, (TIMESTAMP '2026-11-21 09:27:00' + s * INTERVAL '1 day'), 30.02658, 31.49097, 'b9b94aff536292ca7622eaf27c8e365aa8d975eb05020196d17fd5a2e1499e79'),
+    ('KH-V08', 'A', 4, (TIMESTAMP '2026-11-21 10:00:00' + s * INTERVAL '1 day'), 2, NULL, (TIMESTAMP '2026-11-21 09:34:00' + s * INTERVAL '1 day'), 30.02698, 31.49067, '9121b53e3613952f720b1455135aaa623ffa08cbac058169ed87efbde7ea716b'),
+    ('TG-V09', 'B', 3, (TIMESTAMP '2026-11-22 10:00:00' + s * INTERVAL '1 day'), 0, NULL, (TIMESTAMP '2026-11-22 09:20:00' + s * INTERVAL '1 day'), 30.04592, 30.97348, '5516fe3478c43e12c7b908d039079fc801982b90518e6d197803990474ebb5a8'),
+    ('TG-V09', 'B', 3, (TIMESTAMP '2026-11-22 10:00:00' + s * INTERVAL '1 day'), 1, NULL, (TIMESTAMP '2026-11-22 09:27:00' + s * INTERVAL '1 day'), 30.04632, 30.97318, '4508f659c0339ebdb688b63aeaf63038bc57669e05f852d1f22bec7e9ffaed60'),
+    ('TG-V09', 'B', 3, (TIMESTAMP '2026-11-22 10:00:00' + s * INTERVAL '1 day'), 2, NULL, (TIMESTAMP '2026-11-22 09:34:00' + s * INTERVAL '1 day'), 30.04672, 30.97288, 'c7717645aea9663c0939207627b9e0e3ba0268955c647be12c1b1394ab335949'),
+    ('KH-V07', 'A', 5, (TIMESTAMP '2026-11-19 10:00:00' + s * INTERVAL '1 day'), 0, NULL, (TIMESTAMP '2026-11-19 09:20:00' + s * INTERVAL '1 day'), 30.02618, 31.49127, 'fffdd3c95f6b00237f98e074fa52a26cad851fb95295ab52c12fc2d025dbdac8'),
+    ('KH-V07', 'A', 5, (TIMESTAMP '2026-11-19 10:00:00' + s * INTERVAL '1 day'), 1, NULL, (TIMESTAMP '2026-11-19 09:27:00' + s * INTERVAL '1 day'), 30.02658, 31.49097, '9bd9ccfb53166a27aee7e6009ec228c88d9beaabfda227dacd2823adbb7ab7b0'),
+    ('KH-V07', 'A', 5, (TIMESTAMP '2026-11-19 10:00:00' + s * INTERVAL '1 day'), 2, NULL, (TIMESTAMP '2026-11-19 09:34:00' + s * INTERVAL '1 day'), 30.02698, 31.49067, 'fd6e4d229d9070970613498f7d9d13853ce33a97e599e60e589d43c4f67a3f5d'),
+    ('KH-V07', 'A', 4, (TIMESTAMP '2026-10-30 10:00:00' + s * INTERVAL '1 day'), 0, NULL, (TIMESTAMP '2026-10-30 09:20:00' + s * INTERVAL '1 day'), 30.02618, 31.49127, '076c1b898dd3ed9e274434697eb0c07f529a2b09013b148db72a7fcaeb323652'),
+    ('KH-V07', 'A', 4, (TIMESTAMP '2026-10-30 10:00:00' + s * INTERVAL '1 day'), 1, NULL, (TIMESTAMP '2026-10-30 09:27:00' + s * INTERVAL '1 day'), 30.02658, 31.49097, '3c42beb395bf888ee502ccf8d19c6ecef00ae1f75c519909d3960baf26b4ffc1'),
+    ('KH-V07', 'A', 4, (TIMESTAMP '2026-10-30 10:00:00' + s * INTERVAL '1 day'), 2, NULL, (TIMESTAMP '2026-10-30 09:34:00' + s * INTERVAL '1 day'), 30.02698, 31.49067, '5e536bc505a6c73ba6c63abaa9b2c305feb472d7e967df5584b2999d2fab992f'),
+    ('TG-V03', 'A', 2, (TIMESTAMP '2026-11-14 10:00:00' + s * INTERVAL '1 day'), 0, NULL, (TIMESTAMP '2026-11-14 09:20:00' + s * INTERVAL '1 day'), 30.04592, 30.97348, '8bbefe38575b76decb4aa1f4f99a8bec6c2334e75e804d68784d2c85c4bea6fd'),
+    ('TG-V03', 'A', 2, (TIMESTAMP '2026-11-14 10:00:00' + s * INTERVAL '1 day'), 1, NULL, (TIMESTAMP '2026-11-14 09:27:00' + s * INTERVAL '1 day'), 30.04632, 30.97318, '49d36b05a8233bec56e2d6acc065bbb018692b8ca2d3eb6012f2063ddfb9b9ec'),
+    ('TG-V03', 'A', 2, (TIMESTAMP '2026-11-14 10:00:00' + s * INTERVAL '1 day'), 2, NULL, (TIMESTAMP '2026-11-14 09:34:00' + s * INTERVAL '1 day'), 30.04672, 30.97288, 'bf79e1adf714269aa3c920d9572324bfa9bafad4cf126f101a167cf3c78ae77c');
   UPDATE setting SET value = to_json(((now() AT TIME ZONE 'Africa/Cairo')::date)::text) WHERE key = 'seeded_on';
   UPDATE setting SET value = jsonb_set(value::jsonb, '{migrated,date}', to_jsonb((DATE '2025-01-08' + s)::text))::json WHERE key = 'integration';
   DELETE FROM setting WHERE key = 'auto_jobs_ran';

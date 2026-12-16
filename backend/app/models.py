@@ -135,6 +135,8 @@ class ProgressReport(Base):
     reviewed_by = Column(String(20), ForeignKey("staff.employee_no"))
     reviewed_on = Column(Date)
     comment = Column(Text)
+    checks_done = Column(JSON, default=list)  # quality checks of the stage the engineer ticked (check_no list)
+    std_version = Column(Integer)  # version of the unit-type standard the report was made against
     __table_args__ = (ForeignKeyConstraint(["unit_id", "type_id", "seq"], ["unit_milestone.unit_id", "unit_milestone.type_id", "unit_milestone.seq"]),)
 
 

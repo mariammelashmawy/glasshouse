@@ -110,9 +110,11 @@ async def main():
         rid = await pg.evaluate("document.querySelector('[data-a=\"confirm\"]').dataset.id")
         await click(pg, '[data-a="confirm"]')
         s = await state(pg); check("Chief Engineer confirms a report", next(r for r in s["reports"] if r["id"] == rid)["status"] == "confirmed")
-        await click(pg, '[data-a="return"]')
-        ok = await submit(pg, 'form[data-f="returnR"]', {"c": "Add photos of the north side."})
-        s = await state(pg); check("Chief Engineer returns a report with a comment", ok and any(r["status"] == "returned" and (r["comment"] or "").startswith("Add photos of the north") for r in s["reports"]))
+        ok = await submit(pg, 'form[data-f="autoReturn"]', {})   # the comment Glasshouse wrote for a non-compliant report
+        s = await state(pg); check("Chief Engineer sends the comment Glasshouse wrote for a non-compliant report", ok and any(r["status"] == "returned" and (r["comment"] or "").startswith("Not compliant with") for r in s["reports"]))
+        await nav(pg, "compliance")
+        txt = await pg.evaluate("document.querySelector('main, .main').innerText")
+        check("Compliance dashboard shows checks, problems and progress", all(x in txt for x in ("Quality checks passed", "Not compliant now", "Overall progress", "Unit by unit")))
         check("No JavaScript errors (chief)", not pg.errs, "; ".join(pg.errs[:2])); await pg.close()
 
         # Finance: mark a due installment received

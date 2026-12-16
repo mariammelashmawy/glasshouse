@@ -142,3 +142,54 @@ export async function setting(db: Tx, key: string, dflt: any = null) { const [s]
 export async function putSetting(db: Tx, key: string, value: any) {
   await db`insert into setting (key, value) values (${key}, ${db.json(value)}) on conflict (key) do update set value = excluded.value`;
 }
+
+// ---- Automatic compliance check of a progress report against the Chief Engineer's standard ----
+// Rules: (1) quality checks of the stage ticked by the engineer (all of them for "stage finished"),
+// (2) sealed photos attached, (3) photos taken on the project site (GPS within 2 km), (4) made with the current
+// version of the unit-type standard, (5) the previous milestone is confirmed. AI photo checking stays Phase 2.
+export type CheckResult = { ok: boolean | null; k: string; p?: Record<string, unknown> };
+export async function complianceCtx(db: Tx) {
+  const checks = await db`select type_id, seq, check_no, text from check_item order by check_no`;
+  const types = await db`select type_id, name, version from unit_type`;
+  const ms = await db`select unit_id, seq, status from unit_milestone`;
+  const units = await db`select u.unit_id, u.type_id, p.latitude, p.longitude from unit u join project p on p.project_id=u.project_id`;
+  const photos = await db`select unit_id, seq, sent_at, latitude, longitude, sha256 from photo`;
+  const names = await db`select type_id, seq, name from standard_milestone`;
+  return { checks, types, ms, units, photos, names };
+}
+const km = (a: number, b: number, c: number, d: number) => {
+  const R = 6371, r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+};
+export function evaluateReport(r: any, ctx: Awaited<ReturnType<typeof complianceCtx>>) {
+  const items: CheckResult[] = [];
+  const u = ctx.units.find((x: any) => x.unit_id === r.unit_id), t = ctx.types.find((x: any) => x.type_id === r.type_id);
+  const all = ctx.checks.filter((c: any) => c.type_id === r.type_id && c.seq === r.seq);
+  const done: number[] = Array.isArray(r.checks_done) ? r.checks_done.map(Number) : [];
+  if (r.option === "complete") {
+    const miss = all.filter((c: any) => !done.includes(c.check_no));
+    if (miss.length) miss.forEach((c: any) => items.push({ ok: false, k: "Not done: {c}", p: { c: c.text } }));
+    else items.push({ ok: true, k: "All {n} quality checks of this stage are done.", p: { n: all.length } });
+  } else items.push({ ok: true, k: "{d} of {n} quality checks of this stage done so far.", p: { d: all.filter((c: any) => done.includes(c.check_no)).length, n: all.length } });
+  const ph = ctx.photos.filter((p: any) => p.unit_id === r.unit_id && p.seq === r.seq && p.sent_at === r.sent_at);
+  if (ph.length) items.push({ ok: true, k: "{n} sealed photos (SHA-256).", p: { n: ph.length } });
+  else items.push({ ok: false, k: "No site photos attached." });
+  const geo = ph.filter((p: any) => p.latitude !== null && p.longitude !== null);
+  if (ph.length && !geo.length) items.push({ ok: null, k: "Location not shared, so it could not be checked." });
+  else if (geo.length && u) {
+    const far = Math.max(...geo.map((p: any) => km(Number(p.latitude), Number(p.longitude), Number(u.latitude), Number(u.longitude))));
+    if (far <= 2) items.push({ ok: true, k: "Photos taken on the project site ({m} m away).", p: { m: Math.round(far * 1000) } });
+    else items.push({ ok: false, k: "Photos taken {d} km from the project site.", p: { d: Math.round(far * 10) / 10 } });
+  }
+  if (t) {
+    if (r.std_version == null || Number(r.std_version) === Number(t.version)) items.push({ ok: true, k: "Made with the current {t} standard, version {n}.", p: { t: t.name, n: t.version } });
+    else items.push({ ok: false, k: "Made with version {a} of the {t} standard; the current version is {b}.", p: { a: r.std_version, t: t.name, b: t.version } });
+  }
+  if (r.seq > 0) {
+    const prev = ctx.ms.find((m: any) => m.unit_id === r.unit_id && m.seq === r.seq - 1);
+    const nm = (ctx.names.find((n: any) => n.type_id === r.type_id && n.seq === r.seq - 1) || {}).name || "";
+    if (prev && prev.status !== "done") items.push({ ok: false, k: "The previous milestone ({s}) is not confirmed yet.", p: { s: nm } });
+    else items.push({ ok: true, k: "The previous milestone is confirmed." });
+  }
+  return { ok: !items.some(i => i.ok === false), items, version: t ? t.version : null, type: t ? t.name : null };
+}

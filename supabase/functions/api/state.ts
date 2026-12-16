@@ -1,6 +1,6 @@
 // What each screen reads (the prototype's `S` object), built from the database and FILTERED BY ROLE.
 // Owners only get their own units/payments/requests/notices; guests only Available units. No passwords or codes.
-import { Tx, isoT, today } from "./lib.ts";
+import { Tx, complianceCtx, evaluateReport, isoT, today } from "./lib.ts";
 
 export const ticketId = (r: any) => `${r.owner_id}|${isoT(r.opened_at)}`;
 export const reportId = (r: any) => `${r.unit_id}|${r.seq}|${isoT(r.sent_at)}`;
@@ -95,12 +95,14 @@ export async function buildState(db: Tx, role: string, uid: string | null) {
   const reports: any[] = [];
   if (role !== "guest") {
     const photos = await db`select unit_id, seq, sent_at, photo_no, file_url, sha256 from photo order by photo_no`;
+    const cctx = ["chief", "engineer", "mgmt"].includes(role) ? await complianceCtx(db) : null;
     for (const r of await db`select * from progress_report order by sent_at desc`) {
       if (role === "owner" && (!mine(r.unit_id) || r.status !== "confirmed")) continue;
       const ph = photos.filter((p: any) => p.unit_id === r.unit_id && p.seq === r.seq && p.sent_at === r.sent_at);
       reports.push({ id: reportId(r), villa: r.unit_id, ms: r.seq, kind: r.option, pct: r.pct, note: r.note, photos: ph.filter((p: any) => p.file_url).map((p: any) => p.file_url),
         seals: ph.map((p: any) => p.sha256), count: Math.max(ph.length, 2), date: ds(r.sent_at), status: r.status, by: r.engineer_no,
-        confirmed: r.status === "confirmed" ? r.reviewed_on : null, comment: r.comment });
+        confirmed: r.status === "confirmed" ? r.reviewed_on : null, comment: r.comment, checks: r.checks_done || [], stdv: r.std_version,
+        comp: cctx && r.status !== "confirmed" ? evaluateReport(r, cctx) : null });
     }
   }
 

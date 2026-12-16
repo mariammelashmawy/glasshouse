@@ -3,7 +3,7 @@ import type { Hono } from "npm:hono@4.6.14";
 import {
   BUFFER, CHIEF, CODE_DAYS, ENG, FIN, MGMT, OPTS, OWNER, SALES, STAFF, Tx, User, accessCodeMessage, addDays, addMonths, bad, cairoNow, curIndex,
   currentUser, daysBetween, fromT, getOr404, hash, checkHash, isoT, msName, need, newCode, notify, pctOf, putSetting, recomputePlan, sendEmail, setting,
-  sha256hex, sql, staffNote, today, unitMs,
+  sha256hex, sql, staffNote, today, unitMs, complianceCtx, evaluateReport,
 } from "./lib.ts";
 import { ticketId } from "./state.ts";
 
@@ -314,11 +314,17 @@ export function registerActions(app: Hono) {
     if (new Set(units.map(x => x.type_id)).size > 1) bad("Report several units at once only when they are the same type.");
     const files = ([] as any[]).concat(f.photos ?? []).filter((p: any) => p && typeof p === "object" && p.name);
     const datas = await Promise.all(files.map(async (p: File) => new Uint8Array(await p.arrayBuffer())));
-    const t = cairoNow(), stamp = t.replace(/[-: ]/g, "");
+    let t = cairoNow();   // a report is keyed by unit, stage and second: if that second is taken (double tap), use the next one
+    for (let n = 0; n < 5 && (await db`select 1 from progress_report where sent_at=${t} and unit_id = any(${db.array(ids)})`).length; n++) {
+      const d = new Date(t.replace(" ", "T") + "Z"); d.setUTCSeconds(d.getUTCSeconds() + 1); t = d.toISOString().slice(0, 19).replace("T", " ");
+    }
+    const stamp = t.replace(/[-: ]/g, "");
     const lat = f.latitude ? Number(f.latitude) : null, lng = f.longitude ? Number(f.longitude) : null;
+    const checks = [...new Set(([] as any[]).concat(f.checks ?? []).flatMap((x: any) => String(x).split(",")).filter(x => x !== "").map(Number).filter(n => Number.isInteger(n) && n >= 0 && n < 50))];
     for (const x of units) {
       const ms = await unitMs(db, x.unit_id), i = curIndex(ms);
-      await db`insert into progress_report (unit_id, type_id, seq, sent_at, engineer_no, option, pct, note, status) values (${x.unit_id}, ${x.type_id}, ${i}, ${t}, ${u.id}, ${pct === 100 ? "complete" : "update"}, ${pct}, ${note}, 'review')`;
+      const [ty] = await db`select version from unit_type where type_id=${x.type_id}`;
+      await db`insert into progress_report (unit_id, type_id, seq, sent_at, engineer_no, option, pct, note, status, checks_done, std_version) values (${x.unit_id}, ${x.type_id}, ${i}, ${t}, ${u.id}, ${pct === 100 ? "complete" : "update"}, ${pct}, ${note}, 'review', ${db.json(checks)}, ${ty ? ty.version : null})`;
       for (let k = 0; k < datas.length; k++) {
         const url = await savePhoto(datas[k], `${x.unit_id}/${stamp}-${k}-${files[k].name}`, files[k].type || "image/jpeg");
         await db`insert into photo (unit_id, type_id, seq, sent_at, photo_no, file_url, taken_at, latitude, longitude, sha256) values (${x.unit_id}, ${x.type_id}, ${i}, ${t}, ${k}, ${url}, ${t}, ${lat}, ${lng}, ${await sha256hex(datas[k])})`;
@@ -362,6 +368,10 @@ export function registerActions(app: Hono) {
     const unit = await getOr404(db, db`select * from unit where unit_id=${unitId}`, "Unit");
     const r = await getOr404(db, db`select * from progress_report where unit_id=${unitId} and seq=${seq} and sent_at=${at}`, "Report");
     if (r.status !== "review") bad("This report was already reviewed.");
+    const ev = evaluateReport(r, await complianceCtx(db));
+    if (!ev.ok) bad("This report is not compliant with the standard. Send the comment to the engineer instead.");
+    for (const k of (Array.isArray(r.checks_done) ? r.checks_done : []))
+      await db`insert into compliance (unit_id, type_id, seq, check_no, ticked_by, ticked_on) values (${unitId}, ${unit.type_id}, ${seq}, ${Number(k)}, ${u.id}, ${today()}) on conflict do nothing`;
     await db`update progress_report set status='confirmed', reviewed_by=${u.id}, reviewed_on=${today()} where unit_id=${unitId} and seq=${seq} and sent_at=${at}`;
     const ms = await unitMs(db, unitId);
     if (r.option === "complete") {

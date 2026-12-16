@@ -195,7 +195,11 @@ def seed(db: Session, today: date | None = None):
                               receipt_no=receipt, recorded_by="FIN-207" if status != "due" else None, notices_sent=[]))
     db.flush()
 
-    # progress reports (photos are drawn on screen by the 3D renderer for demo reports)
+    # progress reports. Demo photos are drawn on screen by the 3D renderer; their records (time, GPS on site, seal)
+    # are seeded so the automatic compliance check judges them like real ones. TG-V09 is left with one quality check
+    # not ticked, to show a non-compliant report and the comment Glasshouse writes for the Chief Engineer.
+    import hashlib
+    missing = {("TG-V09", 3): {2}}
     for vid, i, kind, pct, note, dt, status, by, conf, comment in [
             ("KH-V08", 4, "complete", 100, "Electrical conduits and plumbing risers installed on both floors. Pressure test passed at 10 bar.", "2026-11-21", "review", "ENG-204", None, None),
             ("TG-V09", 3, "complete", 100, "Block work finished including the 25 cm acoustic party wall. Openings checked against drawings.", "2026-11-22", "review", "ENG-311", None, None),
@@ -205,7 +209,16 @@ def seed(db: Session, today: date | None = None):
         u = db.get(M.Unit, vid)
         add(M.ProgressReport(unit_id=vid, type_id=u.type_id, seq=i, sent_at=DT(dt + "T10:00:00"), engineer_no=by, option=kind,
                              pct=pct, note=note, status=status, reviewed_by="CHF-001" if conf or comment else None,
-                             reviewed_on=D(conf) if conf else (D("2026-11-15") if comment else None), comment=comment))
+                             reviewed_on=D(conf) if conf else (D("2026-11-15") if comment else None), comment=comment,
+                             checks_done=[k for k in range(3) if k not in missing.get((vid, i), set())] if kind == "complete" else [0],
+                             std_version=db.get(M.UnitType, u.type_id).version))
+        db.flush()
+        pj = db.get(M.Project, u.project_id)
+        for k in range(3):
+            add(M.Photo(unit_id=vid, type_id=u.type_id, seq=i, sent_at=DT(dt + "T10:00:00"), photo_no=k, file_url=None,
+                        taken_at=DT(dt + "T09:%02d:00" % (20 + k * 7)), latitude=round(pj.latitude + 0.0004 * k, 5),
+                        longitude=round(pj.longitude - 0.0003 * k, 5),
+                        sha256=hashlib.sha256(f"{vid}-{i}-{dt}-{k}".encode()).hexdigest()))
 
     # owner requests (Contact company), messages and change requests
     tickets = [("OWN-1052", "KH-V08", "complaint", "Not told about the cheque problem", "2026-11-12 10:05", "replied", "2026-11-13 09:30", None,

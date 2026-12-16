@@ -128,6 +128,30 @@ def test_confirming_complete_report_adds_milestone_weight():
     assert r["progress_pct"] == 5 + 10 + 20 + 10 + 10  # Type A weights of milestones 1-5
 
 
+def test_non_compliant_report_cannot_be_confirmed():
+    r = next(r for r in state(CH)["reports"] if r["status"] == "review" and r["villa"] == "TG-V09")
+    assert r["comp"]["ok"] is False
+    assert any(i["ok"] is False and i["p"]["c"] == "Walls straight within 3 mm per metre" for i in r["comp"]["items"])
+    assert c.post(f"/chief/reports/{r['id']}/confirm", headers=CH).status_code == 400
+    assert c.post(f"/chief/reports/{r['id']}/return", headers=CH, json={"comment": "Not compliant: walls"}).json()["status"] == "returned"
+
+
+def test_compliant_report_needs_all_checks_photos_on_site():
+    # stage finished without photos: not compliant
+    assert c.post("/engineer/reports", headers=EN, data={"unit": "KH-V07", "option": "4", "checks": "0,1,2"}).status_code == 200
+    r = next(r for r in state(CH)["reports"] if r["status"] == "review" and r["villa"] == "KH-V07")
+    assert r["comp"]["ok"] is False and any(i["k"] == "No site photos attached." for i in r["comp"]["items"])
+    assert c.post(f"/chief/reports/{r['id']}/return", headers=CH, json={"comment": "Add photos"}).status_code == 200
+    # all checks, a sealed photo taken on the Kandil Heights site: compliant, and the Chief can confirm it
+    jpg = bytes.fromhex("ffd8ffe000104a46494600010100000100010000ffd9")
+    d = c.post("/engineer/reports", headers=EN, data={"unit": "KH-V07", "option": "4", "checks": "0,1,2", "latitude": "30.0262", "longitude": "31.4913"},
+               files={"photos": ("site.jpg", jpg, "image/jpeg")})
+    assert d.status_code == 200, d.text
+    r = next(r for r in state(CH)["reports"] if r["status"] == "review" and r["villa"] == "KH-V07")
+    assert r["comp"]["ok"] is True, r["comp"]
+    assert c.post(f"/chief/reports/{r['id']}/confirm", headers=CH).status_code == 200
+
+
 def test_engineer_reports_only_own_units():
     assert c.post("/engineer/reports", headers=EN, data={"unit": "TG-V03", "option": "1"}).status_code == 403
 
