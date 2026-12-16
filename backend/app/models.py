@@ -297,6 +297,7 @@ class ChangeRequest(Base):
     decided_on = Column(Date)
     owner_answer = Column(String(12), default="na")  # na | pending | approved | rejected
     answered_on = Column(Date)
+    sent_to_owner_on = Column(Date)  # Sales passes Management's decision to the owner (Sales is the link to owners)
     __table_args__ = (ForeignKeyConstraint(["owner_id", "opened_at"], ["request.owner_id", "request.opened_at"]),)
 
 

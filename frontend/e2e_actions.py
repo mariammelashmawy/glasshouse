@@ -130,7 +130,22 @@ async def main():
         await nav(pg, "extraM")
         ok = await submit(pg, 'form[data-f="mdecF"]', {"a": "12000", "n": "Approved, paint cost."}, button='button[value="approved"]')
         s = await state(pg); check("Management approves a change request with an extra cost", ok and any(x["mgmt"] == "approved" and x["amount"] == 12000 for x in s["extras"]))
+        txt = await pg.evaluate("document.querySelector('main, .main').innerText")
+        check("Management sees the decision waiting for Sales", "Waiting for Sales" in txt)
         check("No JavaScript errors (management)", not pg.errs, "; ".join(pg.errs[:2])); await pg.close()
+
+        # Sales is the link to owners: the owner sees the decision only after Sales sends it
+        pg = await login(b, "OWN-1047", "Omar#2026"); s = await state(pg)
+        x = next((x for x in s["extras"] if x["amount"] is None and x["mgmt"] == "pending"), None)
+        check("Owner does not see Management's decision before Sales sends it", x is not None); await pg.close()
+        pg = await login(b, "SLS-118", "Glass#2026")
+        await nav(pg, "inbox")
+        await pg.evaluate("document.querySelectorAll('details.tk').forEach(d => d.open = true)")
+        ok = await submit(pg, 'form[data-f="xrelay"]', {})
+        check("Sales sends Management's decision to the owner (reply written by Glasshouse)", ok)
+        check("No JavaScript errors (sales relay)", not pg.errs, "; ".join(pg.errs[:2])); await pg.close()
+        pg = await login(b, "OWN-1047", "Omar#2026"); s = await state(pg)
+        check("Owner now sees the decision and the extra cost", any(x["mgmt"] == "approved" and x["amount"] == 12000 and x["cust"] == "pending" for x in s["extras"])); await pg.close()
 
         # Guest: sees only Available units
         pg = await b.new_page(); await pg.goto(BASE + "/"); await pg.wait_for_timeout(2500)

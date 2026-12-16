@@ -7,12 +7,12 @@ BEGIN
     ('NC', 'New Cairo branch', '90th Street, Fifth Settlement', 30.02618, 31.49127),
     ('SZ', 'Sheikh Zayed branch', 'Arkan Plaza', 30.04592, 30.97348);
   INSERT INTO owner ("owner_id", "national_id", "name", "mobile", "email", "language", "password_hash", "face_enrolled", "access_code_hash", "code_sent_on", "active", "since", "last_login", "onboarding") VALUES
-    ('OWN-1047', '28803120101234', 'Omar Hassan', '01001234567', 'omar.hassan@example.com', 'en', '$2b$10$YPWTt64rjYKWwlczxxAu.O7sstVW22U2rTH2gziv6VZNSEsxA2J5i', FALSE, NULL, NULL, TRUE, (DATE '2025-01-12' + s), (DATE '2026-11-22' + s), '{"call": true, "walk": true, "first": true, "face": true}'::json),
-    ('OWN-1052', '29107250102345', 'Nadine Farouk', '01009876543', 'nadine.f@example.com', 'en', '$2b$10$bAUb92GKmiCCXMgbntdiyeFQ2uA2ye41jfKzktD.z0MQJ87BTq.ze', FALSE, NULL, NULL, TRUE, (DATE '2025-02-03' + s), (DATE '2026-11-12' + s), '{"call": true, "walk": true, "first": true, "face": true}'::json),
-    ('OWN-1058', '28501010103456', 'Sherif Mostafa', '01117654321', 'sherif.m@example.com', 'en', '$2b$10$CCrRRm./LlMH/XR5LQ0BvOUj0wH8EI2mjoryVYn.aMEzRYJizfy1S', FALSE, NULL, NULL, TRUE, (DATE '2024-10-21' + s), (DATE '2026-11-20' + s), '{"call": true, "walk": true, "first": true, "face": true}'::json),
-    ('OWN-1063', '29304150104567', 'Rana Adel', '01223344556', 'rana.adel@example.com', 'en', '$2b$10$YXSJm9FpT9AoMjcTaqcOAOGWrvp4wIsO6rK31iHMP.lR.8R.n4l62', FALSE, NULL, NULL, TRUE, (DATE '2025-06-09' + s), (DATE '2026-11-18' + s), '{"call": true, "walk": false, "first": true, "face": true}'::json),
-    ('OWN-1080', '29208080104455', 'Hany Lotfy', '01277788899', 'hany.lotfy@example.com', 'en', NULL, FALSE, '$2b$10$yMV2XqnafDtvfV8r6D5Re.s.ahei5yIHj8d4loaPuBdYkUSmfUjJO', (DATE '2026-10-12' + s), FALSE, (DATE '2026-10-12' + s), NULL, '{"call": true, "walk": false, "first": false, "face": false}'::json),
-    ('OWN-1071', '28909090105678', 'Khaled Mahmoud', '01556677889', 'khaled.m@example.com', 'en', NULL, FALSE, '$2b$10$SEJjUideydm9Q8h8d.fFtugyjS0qmV8Y8JdiTFOFBhKn76HSPN822', (DATE '2026-11-10' + s), FALSE, (DATE '2025-07-30' + s), NULL, '{"call": true, "walk": false, "first": false, "face": false}'::json);
+    ('OWN-1047', '28803120101234', 'Omar Hassan', '01001234567', 'omar.hassan@example.com', 'en', '$2b$10$ztmYLxtDbutdy9o1cxSe/OSGUVAUqzY1G8Eu7Hg1zJnJL5lZ0PLqG', FALSE, NULL, NULL, TRUE, (DATE '2025-01-12' + s), (DATE '2026-11-22' + s), '{"call": true, "walk": true, "first": true, "face": true}'::json),
+    ('OWN-1052', '29107250102345', 'Nadine Farouk', '01009876543', 'nadine.f@example.com', 'en', '$2b$10$h0AGrU90W09cKFsKf533GuPcHLh/cEeT/9r5yEqWzFygK/jTdLw5G', FALSE, NULL, NULL, TRUE, (DATE '2025-02-03' + s), (DATE '2026-11-12' + s), '{"call": true, "walk": true, "first": true, "face": true}'::json),
+    ('OWN-1058', '28501010103456', 'Sherif Mostafa', '01117654321', 'sherif.m@example.com', 'en', '$2b$10$qk5q4PHGfv0DG/Gbh9OQfuicG/3PZlreSNY9VMdQHIe.lcSSY2.fG', FALSE, NULL, NULL, TRUE, (DATE '2024-10-21' + s), (DATE '2026-11-20' + s), '{"call": true, "walk": true, "first": true, "face": true}'::json),
+    ('OWN-1063', '29304150104567', 'Rana Adel', '01223344556', 'rana.adel@example.com', 'en', '$2b$10$w6JXCJP34RmEWAoalrQujedv7eBhL8u2PcqbF3sV4FL0oafHLEbC6', FALSE, NULL, NULL, TRUE, (DATE '2025-06-09' + s), (DATE '2026-11-18' + s), '{"call": true, "walk": false, "first": true, "face": true}'::json),
+    ('OWN-1080', '29208080104455', 'Hany Lotfy', '01277788899', 'hany.lotfy@example.com', 'en', NULL, FALSE, '$2b$10$RxSjbHWst/aWeu1NdjPVOecds83OtHHrs.1yYA.mA889txbp8CJr6', (DATE '2026-10-12' + s), FALSE, (DATE '2026-10-12' + s), NULL, '{"call": true, "walk": false, "first": false, "face": false}'::json),
+    ('OWN-1071', '28909090105678', 'Khaled Mahmoud', '01556677889', 'khaled.m@example.com', 'en', NULL, FALSE, '$2b$10$Rf6Pyeu0y69r/fTLbGmhy.XRdwdN7zlMuqY4157izq05nYSTIYcvq', (DATE '2026-11-10' + s), FALSE, (DATE '2025-07-30' + s), NULL, '{"call": true, "walk": false, "first": false, "face": false}'::json);
   INSERT INTO payment_plan ("plan_id", "name", "down_pct", "years", "every_months", "grace_days", "max_installments", "source") VALUES
     ('CASH', 'Cash, paid in full', 100, 0, 1, 0, 0, 'glasshouse'),
     ('P4M', '4 years, every month', 15, 4, 1, 5, 48, 'glasshouse'),
@@ -121,13 +121,13 @@ BEGIN
     ('mgmt', 'Dashboard', 'full'),
     ('mgmt', 'Access management', 'full');
   INSERT INTO staff ("employee_no", "name", "email", "mobile", "role_id", "branch_id", "project_id", "password_hash", "face_enrolled", "active", "requested_on", "last_login") VALUES
-    ('SLS-118', 'Nour Adel', 'nour.adel@kandil.com', '0100 555 1180', 'sales', 'NC', NULL, '$2b$10$OjB41litXxXajMxTj1LuAOeo2y/nO5Bh9xcrtdjnWuqPhQDtoMb/a', FALSE, TRUE, NULL, (DATE '2026-11-24' + s)),
-    ('ENG-204', 'Eng. Karim Fathy', 'karim.fathy@kandil.com', '0100 555 2041', 'engineer', NULL, 'KH', '$2b$10$OjB41litXxXajMxTj1LuAOeo2y/nO5Bh9xcrtdjnWuqPhQDtoMb/a', FALSE, TRUE, NULL, (DATE '2026-11-24' + s)),
-    ('ENG-311', 'Eng. Youssef Samir', 'youssef.samir@kandil.com', '0100 555 3112', 'engineer', NULL, 'TG', '$2b$10$OjB41litXxXajMxTj1LuAOeo2y/nO5Bh9xcrtdjnWuqPhQDtoMb/a', FALSE, TRUE, NULL, (DATE '2026-11-24' + s)),
-    ('CHF-001', 'Eng. Laila Mansour', 'laila.mansour@kandil.com', '0100 555 0010', 'chief', NULL, NULL, '$2b$10$OjB41litXxXajMxTj1LuAOeo2y/nO5Bh9xcrtdjnWuqPhQDtoMb/a', FALSE, TRUE, NULL, (DATE '2026-11-24' + s)),
-    ('FIN-207', 'Dina Ragab', 'dina.ragab@kandil.com', '0100 555 2070', 'finance', NULL, NULL, '$2b$10$OjB41litXxXajMxTj1LuAOeo2y/nO5Bh9xcrtdjnWuqPhQDtoMb/a', FALSE, TRUE, NULL, (DATE '2026-11-24' + s)),
-    ('MD-001', 'Tarek Kandil', 'tarek.kandil@kandil.com', '0100 555 0001', 'mgmt', NULL, NULL, '$2b$10$OjB41litXxXajMxTj1LuAOeo2y/nO5Bh9xcrtdjnWuqPhQDtoMb/a', FALSE, TRUE, NULL, (DATE '2026-11-24' + s)),
-    ('ENG-322', 'Eng. Mariam Salah', 'mariam.salah@kandil.com', NULL, 'engineer', NULL, NULL, '$2b$10$OjB41litXxXajMxTj1LuAOeo2y/nO5Bh9xcrtdjnWuqPhQDtoMb/a', FALSE, FALSE, (DATE '2026-11-22' + s), NULL);
+    ('SLS-118', 'Nour Adel', 'nour.adel@kandil.com', '0100 555 1180', 'sales', 'NC', NULL, '$2b$10$gvSOdd4zCTZ3O.FS.SC5ROam54vUbHsncGon9EFVlmQ.BK38y7XEW', FALSE, TRUE, NULL, (DATE '2026-11-24' + s)),
+    ('ENG-204', 'Eng. Karim Fathy', 'karim.fathy@kandil.com', '0100 555 2041', 'engineer', NULL, 'KH', '$2b$10$gvSOdd4zCTZ3O.FS.SC5ROam54vUbHsncGon9EFVlmQ.BK38y7XEW', FALSE, TRUE, NULL, (DATE '2026-11-24' + s)),
+    ('ENG-311', 'Eng. Youssef Samir', 'youssef.samir@kandil.com', '0100 555 3112', 'engineer', NULL, 'TG', '$2b$10$gvSOdd4zCTZ3O.FS.SC5ROam54vUbHsncGon9EFVlmQ.BK38y7XEW', FALSE, TRUE, NULL, (DATE '2026-11-24' + s)),
+    ('CHF-001', 'Eng. Laila Mansour', 'laila.mansour@kandil.com', '0100 555 0010', 'chief', NULL, NULL, '$2b$10$gvSOdd4zCTZ3O.FS.SC5ROam54vUbHsncGon9EFVlmQ.BK38y7XEW', FALSE, TRUE, NULL, (DATE '2026-11-24' + s)),
+    ('FIN-207', 'Dina Ragab', 'dina.ragab@kandil.com', '0100 555 2070', 'finance', NULL, NULL, '$2b$10$gvSOdd4zCTZ3O.FS.SC5ROam54vUbHsncGon9EFVlmQ.BK38y7XEW', FALSE, TRUE, NULL, (DATE '2026-11-24' + s)),
+    ('MD-001', 'Tarek Kandil', 'tarek.kandil@kandil.com', '0100 555 0001', 'mgmt', NULL, NULL, '$2b$10$gvSOdd4zCTZ3O.FS.SC5ROam54vUbHsncGon9EFVlmQ.BK38y7XEW', FALSE, TRUE, NULL, (DATE '2026-11-24' + s)),
+    ('ENG-322', 'Eng. Mariam Salah', 'mariam.salah@kandil.com', NULL, 'engineer', NULL, NULL, '$2b$10$gvSOdd4zCTZ3O.FS.SC5ROam54vUbHsncGon9EFVlmQ.BK38y7XEW', FALSE, FALSE, (DATE '2026-11-22' + s), NULL);
   INSERT INTO standard_milestone ("type_id", "seq", "name", "weight_pct", "months") VALUES
     ('A', 0, 'Excavation', 5, 2),
     ('A', 1, 'Foundations', 10, 4),
@@ -291,9 +291,9 @@ BEGIN
     ('KP-2026-0755', 'KH-V03', 'OWN-1080', 'P6Q', '5650000', (DATE '2026-10-12' + s), 'SLS-118', 'crm'),
     ('KP-2025-0588', 'TG-V11', 'OWN-1047', 'P4M', '4200000', (DATE '2025-06-01' + s), 'SLS-118', 'crm');
   INSERT INTO crm_contract ("crm_id", "name", "national_id", "mobile", "email", "unit_id", "contract_no", "signed_on", "imported_at", "code_hash") VALUES
-    ('crm1', 'Salma Ezz', '29502020106789', '01112223344', 'salma.ezz@example.com', 'KH-V12', 'KP-2026-0702', (DATE '2026-11-20' + s), (TIMESTAMP '2026-11-20 09:00:00' + s * INTERVAL '1 day'), '$2b$10$UQ5K4P6YezkvN7puy/0jruBA4g41eKrtFhUA1.39Jq4a0H97oKoRW'),
-    ('crm2', 'Rana Adel', '29304150104567', '01223344556', 'rana.adel@example.com', 'TG-V04', 'KP-2026-0718', (DATE '2026-11-21' + s), (TIMESTAMP '2026-11-21 09:00:00' + s * INTERVAL '1 day'), '$2b$10$hdZEJyaP2LtfkfUV5EUSVu3nJQ101i66V/48MOcCEFlNmixZFm8E2'),
-    ('crm3', 'Omar Hassan', '28803120101234', '01001234567', 'omar.hassan@example.com', 'TG-V15', 'KP-2026-0731', (DATE '2026-11-23' + s), (TIMESTAMP '2026-11-23 09:00:00' + s * INTERVAL '1 day'), '$2b$10$HWdlSnOp6ekMdRnDmLl0V.u3ERHBUW00GYSIYduMScPeWxVYRxF5y');
+    ('crm1', 'Salma Ezz', '29502020106789', '01112223344', 'salma.ezz@example.com', 'KH-V12', 'KP-2026-0702', (DATE '2026-11-20' + s), (TIMESTAMP '2026-11-20 09:00:00' + s * INTERVAL '1 day'), '$2b$10$uQ4aXIZ0ANi1b..IgFOSnO1D48QUxqB/UBB74iDws46GeZmEuusZW'),
+    ('crm2', 'Rana Adel', '29304150104567', '01223344556', 'rana.adel@example.com', 'TG-V04', 'KP-2026-0718', (DATE '2026-11-21' + s), (TIMESTAMP '2026-11-21 09:00:00' + s * INTERVAL '1 day'), '$2b$10$XPCQy8DXahwZOPYRG/yg4elmBY180QYPvQ4a.Q3AWHgUXxtBsD/Na'),
+    ('crm3', 'Omar Hassan', '28803120101234', '01001234567', 'omar.hassan@example.com', 'TG-V15', 'KP-2026-0731', (DATE '2026-11-23' + s), (TIMESTAMP '2026-11-23 09:00:00' + s * INTERVAL '1 day'), '$2b$10$eiAa.3/aWz7ugNsSM4yFK.jg1ruJt5IgWsl/CHG1sO.WUV514p62.');
   INSERT INTO notification ("owner_id", "sent_at", "kind", "unit_id", "text", "params", "channels", "read") VALUES
     ('OWN-1047', (TIMESTAMP '2026-11-02 09:00:00' + s * INTERVAL '1 day'), 'Stage confirmed: {s}. Your vil', 'KH-V07', 'Stage confirmed: {s}. Your villa is now {p}% complete.', '{"s": "MEP rough-in", "p": 55}'::json, 'app', TRUE),
     ('OWN-1047', (TIMESTAMP '2026-10-20 09:00:00' + s * INTERVAL '1 day'), 'Your change request "{t}" was ', 'KH-V07', 'Your change request "{t}" was approved. Extra cost: {a}. Please accept or decline it in Approvals.', '{"t": "Add a private pool in the rear garden", "a": 380000}'::json, 'app', FALSE),
@@ -437,10 +437,10 @@ BEGIN
     ('TG-V11', 'C', 7, (DATE '2028-05-01' + s), (DATE '2028-11-01' + s), 'todo', 0, NULL, NULL),
     ('TG-V11', 'C', 8, (DATE '2028-11-01' + s), (DATE '2029-01-01' + s), 'todo', 0, NULL, NULL),
     ('TG-V11', 'C', 9, (DATE '2029-01-01' + s), (DATE '2029-03-01' + s), 'todo', 0, NULL, NULL);
-  INSERT INTO change_request ("owner_id", "opened_at", "title", "decision", "extra_cost", "note", "decided_by", "decided_on", "owner_answer", "answered_on") VALUES
-    ('OWN-1047', (TIMESTAMP '2026-11-20 16:00:00' + s * INTERVAL '1 day'), 'Change the façade colour to sand beige', 'pending', NULL, NULL, NULL, NULL, 'na', NULL),
-    ('OWN-1058', (TIMESTAMP '2026-11-08 13:00:00' + s * INTERVAL '1 day'), 'Move the staircase skylight 40 cm', 'approved', '22000', 'Approved after the Chief Engineer checked the roof slab.', 'MD-001', (DATE '2026-11-10' + s), 'approved', (DATE '2026-11-11' + s)),
-    ('OWN-1047', (TIMESTAMP '2026-10-05 19:30:00' + s * INTERVAL '1 day'), 'Add a private pool in the rear garden', 'approved', '380000', 'Approved. Four extra piles are needed because of soft soil; they are included in the cost.', 'MD-001', (DATE '2026-10-20' + s), 'pending', NULL);
+  INSERT INTO change_request ("owner_id", "opened_at", "title", "decision", "extra_cost", "note", "decided_by", "decided_on", "owner_answer", "answered_on", "sent_to_owner_on") VALUES
+    ('OWN-1047', (TIMESTAMP '2026-11-20 16:00:00' + s * INTERVAL '1 day'), 'Change the façade colour to sand beige', 'pending', NULL, NULL, NULL, NULL, 'na', NULL, NULL),
+    ('OWN-1058', (TIMESTAMP '2026-11-08 13:00:00' + s * INTERVAL '1 day'), 'Move the staircase skylight 40 cm', 'approved', '22000', 'Approved after the Chief Engineer checked the roof slab.', 'MD-001', (DATE '2026-11-10' + s), 'approved', (DATE '2026-11-11' + s), (DATE '2026-11-10' + s)),
+    ('OWN-1047', (TIMESTAMP '2026-10-05 19:30:00' + s * INTERVAL '1 day'), 'Add a private pool in the rear garden', 'approved', '380000', 'Approved. Four extra piles are needed because of soft soil; they are included in the cost.', 'MD-001', (DATE '2026-10-20' + s), 'pending', NULL, (DATE '2026-10-20' + s));
   INSERT INTO compliance ("unit_id", "type_id", "seq", "check_no", "ticked_by", "ticked_on") VALUES
     ('KH-V07', 'A', 0, 0, 'CHF-001', (DATE '2026-10-25' + s)),
     ('KH-V07', 'A', 0, 1, 'CHF-001', (DATE '2026-10-25' + s)),

@@ -118,6 +118,14 @@ def test_change_request_with_cost_needs_owner_acceptance():
     tid = c.post("/owner/requests", headers=OM, json={"unit": "KH-V07", "type": "change", "subject": "Marble stairs", "text": "Please"}).json()["id"]
     r = c.post(f"/mgmt/change-requests/x:{tid}/decide", headers=MD, json={"decision": "approved", "extra_cost": 50000, "note": ""}).json()
     assert r["owner_answer"] == "pending"
+    # Sales is the link to owners: the owner does not see the decision until Sales sends it
+    x = next(x for x in state(OM)["extras"] if x["ticket"] == tid)
+    assert x["mgmt"] == "pending" and x["amount"] is None
+    assert c.post(f"/change-requests/x:{tid}/owner-answer", headers=OM, json={"answer": "rejected"}).status_code == 400
+    assert c.post(f"/sales/change-requests/{tid}/send-decision", headers=MD, json={"text": "x"}).status_code == 403
+    assert c.post(f"/sales/change-requests/{tid}/send-decision", headers=SL, json={"text": "Approved, EGP 50,000."}).status_code == 200
+    x = next(x for x in state(OM)["extras"] if x["ticket"] == tid)
+    assert x["mgmt"] == "approved" and x["amount"] == 50000
     assert c.post(f"/change-requests/x:{tid}/owner-answer", headers=OM, json={"answer": "rejected"}).json()["owner_answer"] == "rejected"
 
 

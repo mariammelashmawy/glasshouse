@@ -87,7 +87,10 @@ export async function buildState(db: Tx, role: string, uid: string | null) {
       if (cr) {
         const first = m.find((x: any) => x.sender_no === r.owner_id);
         extras.push({ id: "x:" + tid, villa: r.unit_id, owner: r.owner_id, title: cr.title, reason: first ? first.text : "", ticket: tid, date: ds(r.opened_at),
-          mgmt: cr.decision, amount: cr.extra_cost === null ? null : Number(cr.extra_cost), note: cr.note, decided: cr.decided_on, by: cr.decided_by, cust: cr.owner_answer, cdate: cr.answered_on });
+          mgmt: cr.decision, amount: cr.extra_cost === null ? null : Number(cr.extra_cost), note: cr.note, decided: cr.decided_on, by: cr.decided_by, cust: cr.owner_answer, cdate: cr.answered_on,
+          sent: cr.sent_to_owner_on });
+        // the owner sees Management's decision only once Sales has sent it (Sales is the link to owners)
+        if (role === "owner" && !cr.sent_to_owner_on) Object.assign(extras[extras.length - 1], { mgmt: "pending", amount: null, note: null, decided: null, by: null, cust: "na" });
       }
     }
   }

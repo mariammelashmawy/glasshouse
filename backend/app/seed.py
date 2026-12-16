@@ -258,7 +258,7 @@ def seed(db: Session, today: date | None = None):
         if cr:
             dec, amt, note, dd, by, ans, ad = cr
             add(M.ChangeRequest(owner_id=own, opened_at=op, title=subj, decision=dec, extra_cost=amt, note=note,
-                                decided_on=D(dd), decided_by=by, owner_answer=ans, answered_on=D(ad)))
+                                decided_on=D(dd), decided_by=by, owner_answer=ans, answered_on=D(ad), sent_to_owner_on=D(dd)))
     db.flush()
 
     # delay reported on site for TG-V03 (material supply)

@@ -171,6 +171,7 @@ export function registerActions(app: Hono) {
     const [cr] = await db`select * from change_request where owner_id=${r.owner_id} and opened_at=${r.opened_at}`;
     if (!cr) bad("Change request not found.", 404);
     if (cr.owner_answer !== "pending" || !["approved", "rejected"].includes(b.answer)) bad("There is no extra cost waiting for your answer.");
+    if (!cr.sent_to_owner_on) bad("Customer service has not sent you the decision yet.");
     await db`update change_request set owner_answer=${b.answer}, answered_on=${today()} where owner_id=${r.owner_id} and opened_at=${r.opened_at}`;
     const [unit] = await db`select * from unit where unit_id=${r.unit_id}`, p = { d: b.answer, v: r.unit_id, t: cr.title };
     await staffNote(db, MGMT, "Owner {d} the extra cost on {v}: {t}.", p); await staffNote(db, SALES, "Owner {d} the extra cost on {v}: {t}.", p);
@@ -554,15 +555,29 @@ export function registerActions(app: Hono) {
     const amt = b.decision === "approved" ? Math.max(0, Number(b.extra_cost) || 0) : null;
     const ans = b.decision === "approved" && (amt || 0) > 0 ? "pending" : "na";
     await db`update change_request set decision=${b.decision}, extra_cost=${amt}, note=${str(b.note)}, decided_on=${today()}, decided_by=${u.id}, owner_answer=${ans} where owner_id=${r.owner_id} and opened_at=${r.opened_at}`;
-    let k: string, p: any, txt: string;
-    if (b.decision === "rejected") { k = 'Your change request "{t}" was not approved. {r}'; p = { t: cr.title, r: str(b.note) }; txt = `Your change request "${cr.title}" was not approved. ${str(b.note)}` }
-    else if (amt) { k = 'Your change request "{t}" was approved. Extra cost: {a}. Please accept or decline it in Approvals.'; p = { t: cr.title, a: amt }; txt = `Your change request "${cr.title}" was approved. Extra cost: EGP ${amt.toLocaleString("en-US")}. Please accept or decline it in Approvals.` }
-    else { k = 'Your change request "{t}" was approved at no extra cost.'; p = { t: cr.title }; txt = `Your change request "${cr.title}" was approved at no extra cost.` }
-    await notify(db, r.owner_id, r.unit_id, k, p);
-    await addMessage(db, r, u.id, txt);
-    await db`update request set status='replied', first_reply_at=coalesce(first_reply_at, ${cairoNow()}) where owner_id=${r.owner_id} and opened_at=${r.opened_at}`;
-    await staffNote(db, SALES, "Management {d} the change request on {v}: {t}.", { d: b.decision, v: r.unit_id, t: cr.title });
+    // Sales is the link between Kandil and the owner: Management's decision goes to Sales (internal note + notice);
+    // Sales then sends it to the owner from the Customer inbox.
+    const word = b.decision === "rejected" ? "rejected" : amt ? `approved with an extra cost of EGP ${amt.toLocaleString("en-US")}` : "approved at no extra cost";
+    await addMessage(db, r, u.id, `Management ${word}.${str(b.note) ? " " + str(b.note) : ""} Please tell the owner.`, true, "sales");
+    await staffNote(db, SALES, "Management {d} the change request on {v}: {t}. Tell the owner from the Customer inbox.", { d: b.decision, v: r.unit_id, t: cr.title });
     return { decision: b.decision, owner_answer: ans };
+  }));
+  app.post("/sales/change-requests/:tid/send-decision", act([SALES], async (c, u, db) => {
+    const r = await loadRequest(db, decodeURIComponent(c.req.param("tid")), u), b = await body(c);
+    const [cr] = await db`select * from change_request where owner_id=${r.owner_id} and opened_at=${r.opened_at}`;
+    if (!cr) bad("Change request not found.", 404);
+    if (cr.decision === "pending") bad("Management has not decided this change request yet.");
+    if (cr.sent_to_owner_on) bad("The decision was already sent to the owner.");
+    const amt = cr.extra_cost === null ? 0 : Number(cr.extra_cost);
+    let k: string, p: any;
+    if (cr.decision === "rejected") { k = 'Your change request "{t}" was not approved. {r}'; p = { t: cr.title, r: cr.note || "" } }
+    else if (amt) { k = 'Your change request "{t}" was approved. Extra cost: {a}. Please accept or decline it in Approvals.'; p = { t: cr.title, a: amt } }
+    else { k = 'Your change request "{t}" was approved at no extra cost.'; p = { t: cr.title } }
+    await db`update change_request set sent_to_owner_on=${today()} where owner_id=${r.owner_id} and opened_at=${r.opened_at}`;
+    await addMessage(db, r, u.id, str(b.text) || k.replace("{t}", cr.title).replace("{r}", cr.note || "").replace("{a}", "EGP " + amt.toLocaleString("en-US")));
+    await db`update request set status='replied', first_reply_at=coalesce(first_reply_at, ${cairoNow()}) where owner_id=${r.owner_id} and opened_at=${r.opened_at}`;
+    await notify(db, r.owner_id, r.unit_id, k, p);
+    return { status: "sent to the owner" };
   }));
   app.post("/mgmt/projects", act([MGMT], async (c, u, db) => {
     const b = await body(c);
