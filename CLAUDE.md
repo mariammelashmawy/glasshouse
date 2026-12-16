@@ -14,7 +14,7 @@ Backend: `backend/app` (FastAPI, SQLAlchemy). Tables follow the write-up ERD (27
 Run: `cd backend && python3 -c "from app.db import reset_database; reset_database()" && uvicorn app.main:app`.
 Demo logins: OWN-1047/Omar#2026, OWN-1063/Rana#2026, SLS-118, ENG-204, ENG-311, CHF-001, FIN-207, MD-001 (all Glass#2026).
 
-Progress (16 Dec 12:45): LIVE on GitHub Pages + Supabase. Repo public, Pages from gh-pages. Live tests: 29/29 pytest (GH_BASE, reset via /admin/reset-demo since workspace can't reach the pooler), 20/20 e2e_actions, passkey OK, Swagger 57 ops, DB viewer + ERD OK. Swagger UI + mermaid vendored in scripts/vendor (no CDN). pg_cron set. Layout fix (phones <700px + Arabic off-screen labels) approved and live 16 Dec 13:50: 400/400 screens no sideways scroll (frontend/e2e_sizes.py). Remaining: ask user before retiring Vercel; open question on removing "Open camera" button.
+Progress (16 Dec 12:45): LIVE on GitHub Pages + Supabase. Repo public, Pages from gh-pages. Live tests: 29/29 pytest (GH_BASE, reset via /admin/reset-demo since workspace can't reach the pooler), 20/20 e2e_actions, passkey OK, Swagger 57 ops, DB viewer + ERD OK. Swagger UI + mermaid vendored in scripts/vendor (no CDN). pg_cron set. Layout fix (phones <700px + Arabic off-screen labels) approved and live 16 Dec 13:50: 400/400 screens no sideways scroll (frontend/e2e_sizes.py). 16 Dec 14:00: Vercel PAUSED (API pause + git unlinked; old URLs return 503 DEPLOYMENT_PAUSED). "Open camera" removed (build.py change 9). Remaining for user: delete Render key now; after grading delete Vercel project+token, Supabase token, Brevo key.
 Stage 3 frontend wiring, 4 deploy, 5 live test + REVIEWER_GUIDE.md.
 Never change what the prototype does without asking the user.
 
