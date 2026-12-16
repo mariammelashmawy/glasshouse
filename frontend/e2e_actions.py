@@ -36,14 +36,21 @@ async def submit(pg, form_sel, values, button=None):
         if (el.length && !el.tagName) { [...el].forEach(x => { if (x.type === 'checkbox' || x.type === 'radio') x.checked = (x.value == v || (Array.isArray(v) && v.includes(x.value))) }) }
         else if (el.type === 'checkbox') el.checked = !!v; else el.value = v; }
       const b = btn ? f.querySelector(btn) : null; f.requestSubmit(b || undefined); return true }""", [form_sel, values, button])
-    await pg.wait_for_timeout(5000)
+    await settle(pg)
     return ok
 
 
 async def click(pg, sel):
     ok = await pg.evaluate(f"(()=>{{const e=document.querySelector('{sel}'); if(!e) return false; e.click(); return true}})()")
-    await pg.wait_for_timeout(5000)
+    await settle(pg)
     return ok
+
+
+async def settle(pg):
+    """Wait until the app has finished the action and reloaded the data (instead of a fixed pause)."""
+    await pg.wait_for_timeout(400)
+    await pg.wait_for_function("typeof busy !== 'undefined' && !busy", timeout=30000)
+    await pg.wait_for_timeout(300)
 
 
 async def state(pg):
@@ -74,12 +81,12 @@ async def main():
         pg = await login(b, "SLS-118", "Glass#2026")
         tid = (await state(pg))["tickets"][0]["id"]
         await nav(pg, "inbox"); await pg.evaluate(f"ui.open={tid!r};render()"); await pg.wait_for_timeout(800)
-        await submit(pg, f'form[data-f="treply"][data-id="{tid}"]', {"t": "We will plaster the first floor next month."})
-        s = await state(pg); t = next(x for x in s["tickets"] if x["id"] == tid)
-        check("Sales replies to the owner", t["status"] == "replied" and t["thread"][-1]["text"].startswith("We will plaster"))
         await submit(pg, f'form[data-f="tfwd"][data-id="{tid}"]', {"to": "engineer", "t": "Please confirm the plastering date."})
         s = await state(pg); t = next(x for x in s["tickets"] if x["id"] == tid)
         check("Sales sends an internal note (hidden from the owner)", any(f["text"].startswith("Please confirm") for f in t["fwd"]))
+        await submit(pg, f'form[data-f="treply"][data-id="{tid}"]', {"t": "We will plaster the first floor next month."})
+        s = await state(pg); t = next(x for x in s["tickets"] if x["id"] == tid)
+        check("Sales replies to the owner", t["status"] == "replied" and t["thread"][-1]["text"].startswith("We will plaster"))
         await nav(pg, "newowners")
         ok = await submit(pg, 'form[data-f="addOwnerF"]', {"u": "KH-V10", "p": "P6Q", "w": "new", "c": "KP-2026-0901", "pr": "7650000", "n": "Laila Hamdy", "nid": "29801010112345", "ph": "01001112233", "em": "laila.hamdy@example.com"})
         s = await state(pg); v = next(x for x in s["villas"] if x["id"] == "KH-V10")
@@ -132,4 +139,5 @@ async def main():
         await pg.close(); await b.close()
     print(f"\n{sum(ok for _, ok in RESULTS)}/{len(RESULTS)} passed")
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())
