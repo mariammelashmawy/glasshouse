@@ -17,6 +17,8 @@ for i in man["icons"]: i["src"] = i["src"].lstrip("/")
 # Database page: same page as before, pointed at the function
 (SITE / "db").mkdir()
 db = (pub / "db" / "index.html").read_text().replace('fetch(p, {', 'fetch(window.GLASSHOUSE_API + p, {').replace("<script>\nlet PW", f'<script>window.GLASSHOUSE_API = "{API}";</script>\n<script>\nlet PW')
+db = db.replace("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js", "mermaid.min.js")  # served from the site, no CDN
+shutil.copy(ROOT / "scripts" / "vendor" / "mermaid" / "mermaid.min.js", SITE / "db" / "mermaid.min.js")
 (SITE / "db" / "index.html").write_text(db)
 # Swagger page: the OpenAPI document generated from the API's definitions, served by the Supabase function
 sys.path.insert(0, str(ROOT / "backend")); os.environ.setdefault("DATABASE_URL", "sqlite:///:memory:")
