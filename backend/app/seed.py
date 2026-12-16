@@ -223,8 +223,8 @@ def seed(db: Session, today: date | None = None):
     # owner requests (Contact company), messages and change requests
     tickets = [("OWN-1052", "KH-V08", "complaint", "Not told about the cheque problem", "2026-11-12 10:05", "replied", "2026-11-13 09:30", None,
                 [("OWN-1052", "I only found out about the cheque issue from my bank. I would like to be told directly.", "2026-11-12 10:05", False, None),
-                 ("SLS-118", "Sorry, Ms. Nadine. From now on Glasshouse sends you a notice the same day a cheque is not covered. Finance will call you today to arrange the payment.", "2026-11-13 09:30", False, None),
-                 ("SLS-118", "Please call Ms. Nadine about cheque 220416 today.", "2026-11-13 09:31", True, "finance")], None),
+                 ("SLS-118", "Sorry, Ms. Nadine. From now on Glasshouse sends you a notice the same day a cheque is not covered. We will contact you today to arrange the payment.", "2026-11-13 09:30", False, None),
+                 ("SLS-118", "Ms. Nadine's cheque 220416 was not covered. Please confirm the amount due so I can call her today.", "2026-11-13 09:31", True, "finance")], None),
                ("OWN-1047", "KH-V07", "complaint", "Site gate closed during my visit", "2026-10-28 18:20", "closed", "2026-10-29 11:00", "2026-10-30 08:41",
                 [("OWN-1047", "I visited on Friday and the gate was closed with no notice.", "2026-10-28 18:20", False, None),
                  ("SLS-118", "Sorry for the trouble. Site visits are now booked through Contact company and the gate team is told the day before.", "2026-10-29 11:00", False, None),
@@ -274,7 +274,7 @@ def seed(db: Session, today: date | None = None):
     # notifications to owners and notes to staff
     for own, vid, k, p, dt, rd in [("OWN-1047", "KH-V07", "Stage confirmed: {s}. Your villa is now {p}% complete.", {"s": "MEP rough-in", "p": 55}, "2026-11-02", True),
                                    ("OWN-1047", "KH-V07", "Your change request \"{t}\" was approved. Extra cost: {a}. Please accept or decline it in Approvals.", {"t": "Add a private pool in the rear garden", "a": 380000}, "2026-10-20", False),
-                                   ("OWN-1052", "KH-V08", "Cheque {c} was not covered. Please contact Kandil Properties Finance to arrange it.", {"c": "220416"}, "2026-09-11", False)]:
+                                   ("OWN-1052", "KH-V08", "Cheque {c} was not covered. Please arrange the payment; for any question, use Contact company.", {"c": "220416"}, "2026-09-11", False)]:
         add(M.Notification(owner_id=own, sent_at=DT(dt + "T09:00:00"), kind=k[:30], unit_id=vid, text=k, params=p, read=rd))
     for to, k, p, dt in [("chief", "{n} reports are waiting for your review.", {"n": 2}, "2026-11-22"),
                          ("mgmt", "New staff registration waiting for approval: {n}.", {"n": "Eng. Mariam Salah"}, "2026-11-22"),

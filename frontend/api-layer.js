@@ -357,6 +357,9 @@ SCREENS.chief.compliance = () => {
 };
 NAV.chief = NAV.chief.map(([k, l]) => k === "compliance" ? [k, "Compliance dashboard"] : [k, l]);
 Object.assign(AR, {
+  "Cheque {c} was not covered. Please arrange the payment; for any question, use Contact company.": "لم يُصرف الشيك {c}. يرجى ترتيب الدفع؛ ولأي سؤال استخدم «التواصل مع الشركة».",
+  "Payment for installment {n} of unit {v} was not covered. Please arrange the payment; for any question, use Contact company.": "لم يُغطَّ دفع القسط {n} للوحدة {v}. يرجى ترتيب الدفع؛ ولأي سؤال استخدم «التواصل مع الشركة».",
+  "We will contact you today to arrange the payment.": "سنتواصل معك اليوم لترتيب الدفع.",
   "Automatic compliance check": "فحص المطابقة التلقائي", "Compliant": "مطابق", "Not compliant": "غير مطابق",
   "Not compliant: 1 problem": "غير مطابق: مشكلة واحدة", "Not compliant: {n} problems": "غير مطابق: {n} مشكلات",
   "Checked by Glasshouse against the {t} standard, version {n}.": "فحصه Glasshouse مقابل معيار {t}، الإصدار {n}.",

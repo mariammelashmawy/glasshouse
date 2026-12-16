@@ -933,7 +933,7 @@ def fin_received(iid: str, u=Depends(_req(FIN)), db: Session = Depends(get_db)):
 def fin_notcovered(iid: str, u=Depends(_req(FIN)), db: Session = Depends(get_db)):
     i, c = load_inst(db, iid)
     i.status, i.recorded_by = "notcovered", u.id
-    notify(db, c.owner_id, c.unit_id, "Cheque {c} was not covered. Please contact Kandil Properties Finance to arrange it.", {"c": i.cheque_no or c.unit_id})
+    notify(db, c.owner_id, c.unit_id, "Cheque {c} was not covered. Please arrange the payment; for any question, use Contact company.", {"c": i.cheque_no or c.unit_id})
     db.commit()
     return {"status": "notcovered"}
 
@@ -950,7 +950,7 @@ def fin_notice(iid: str, b: NoticeIn, u=Depends(_req(FIN)), db: Session = Depend
     k, p = {"remind": ("Reminder: installment {n} for unit {v} is due on {d}. Amount: {a}.", {"n": i.seq, "v": c.unit_id, "d": "@d:" + str(i.due_date), "a": int(i.amount)}),
             "bank": ("Reminder: installment {n} for unit {v} is due on {d}. Amount: {a}. Transfer to {h}, {bk}, account {ac}, IBAN {ib}.",
                      {"n": i.seq, "v": c.unit_id, "d": "@d:" + str(i.due_date), "a": int(i.amount), "h": co["holder"], "bk": co["bank"], "ac": co["account"], "ib": co["iban"]}),
-            "nc": ("Payment for installment {n} of unit {v} was not covered. Please contact Kandil Properties Finance.", {"n": i.seq, "v": c.unit_id})}.get(b.type, (None, None))
+            "nc": ("Payment for installment {n} of unit {v} was not covered. Please arrange the payment; for any question, use Contact company.", {"n": i.seq, "v": c.unit_id})}.get(b.type, (None, None))
     if not k:
         raise HTTPException(400, "Unknown notice type.")
     if b.when == "now" or b.when <= str(today()):

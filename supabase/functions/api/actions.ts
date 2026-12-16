@@ -509,7 +509,7 @@ export function registerActions(app: Hono) {
   app.post("/finance/installments/:id/not-covered", act([FIN], async (c, u, db) => {
     const { i, con } = await loadInst(db, decodeURIComponent(c.req.param("id")));
     await db`update installment set status='notcovered', recorded_by=${u.id} where contract_no=${i.contract_no} and seq=${i.seq}`;
-    await notify(db, con.owner_id, con.unit_id, "Cheque {c} was not covered. Please contact Kandil Properties Finance to arrange it.", { c: i.cheque_no || con.unit_id });
+    await notify(db, con.owner_id, con.unit_id, "Cheque {c} was not covered. Please arrange the payment; for any question, use Contact company.", { c: i.cheque_no || con.unit_id });
     return { status: "notcovered" };
   }));
   app.post("/finance/installments/:id/notice", act([FIN], async (c, _u, db) => {
@@ -517,7 +517,7 @@ export function registerActions(app: Hono) {
     const base = { n: i.seq, v: con.unit_id, d: "@d:" + i.due_date, a: Number(i.amount) };
     const k = ({ remind: "Reminder: installment {n} for unit {v} is due on {d}. Amount: {a}.",
       bank: "Reminder: installment {n} for unit {v} is due on {d}. Amount: {a}. Transfer to {h}, {bk}, account {ac}, IBAN {ib}.",
-      nc: "Payment for installment {n} of unit {v} was not covered. Please contact Kandil Properties Finance." } as any)[b.type || "remind"];
+      nc: "Payment for installment {n} of unit {v} was not covered. Please arrange the payment; for any question, use Contact company." } as any)[b.type || "remind"];
     if (!k) bad("Unknown notice type.");
     const p = b.type === "bank" ? { ...base, h: co.holder, bk: co.bank, ac: co.account, ib: co.iban } : b.type === "nc" ? { n: i.seq, v: con.unit_id } : base;
     const when = str(b.when) || "now";
