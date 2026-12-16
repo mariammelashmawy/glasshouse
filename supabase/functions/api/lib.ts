@@ -108,7 +108,7 @@ export async function sendSms(db: Tx, to: string | null, text: string, secret?: 
 }
 export async function accessCodeMessage(db: Tx, o: any, unitId: string | null, code: string, again = false) {
   const [c] = unitId ? await db`select contract_no from contract where unit_id=${unitId}` : [];
-  const site = env("APP_URL");
+  const site = env("APP_LINK") || env("APP_URL");
   const html = `<p>Dear ${o.name},</p><p>${again ? "Here is your new access code" : "Welcome to Glasshouse, where you follow your home being built"} with Kandil Properties.</p>` +
     `<p>Owner ID: <b>${o.owner_id}</b><br>Access code: <b style='font-size:20px'>${code}</b>${unitId ? `<br>Unit: ${unitId}` : ""}${c ? `<br>Contract: ${c.contract_no}` : ""}</p>` +
     `<p>Open Glasshouse${site ? ` at <a href=${site}>${site}</a>` : ""}, press <b>Sign up</b> under the login, choose <b>New property owner</b> and enter your owner ID and this code. The code works once and expires in one month.</p><p>Kandil Properties</p>`;
