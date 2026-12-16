@@ -2778,14 +2778,15 @@ F.newplan = async (f, g, fd) => { await api("POST", "/sales/plans", { name: g("n
 /* ---------- engineer on site ---------- */
 function dataUrlToBlob(u) { const [h, b] = u.split(","), m = (h.match(/:(.*?);/) || [])[1] || "image/jpeg", bin = atob(b), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: m }) }
 function gps() { return new Promise(res => { if (!navigator.geolocation) return res(null); navigator.geolocation.getCurrentPosition(p => res(p.coords), () => res(null), { timeout: 4000, maximumAge: 60000 }) }) }
-async function sendReport(unitId, option, also) {
+async function sendReport(unitId, option, also, checks) {
   const fd = new FormData(); fd.append("unit", unitId); fd.append("option", String(option)); (also || []).forEach(x => fd.append("also", x));
+  if (checks && checks.length) fd.append("checks", checks.join(","));
   const c = await gps(); if (c) { fd.append("latitude", c.latitude); fd.append("longitude", c.longitude) }
   (pendingPhotos || []).forEach((p, k) => { if (typeof p === "string" && p.startsWith("data:")) fd.append("photos", dataUrlToBlob(p), `photo-${k + 1}.jpg`) });
   const d = await api("POST", "/engineer/reports", fd, true); pendingPhotos = []; return d;
 }
 F.report2 = async (f, g, fd) => {
-  const ids = fd.getAll("also"), d = await sendReport(g("v") || ui.sel, +g("o"), ids); await loadState();
+  const ids = fd.getAll("also"), d = await sendReport(g("v") || ui.sel, +g("o"), ids, fd.getAll("chk")); await loadState();
   toast(d.reports > 1 ? T("{n} reports sent to the Chief Engineer", { n: num(d.reports) }) : T("Report sent to the Chief Engineer")); go("myreports");
 };
 F.report = async (f, g) => {
@@ -2855,6 +2856,100 @@ A.rejectS = async (t, id) => { await api("POST", `/mgmt/staff/${id}/reject`); aw
 A.toggleS = async (t, id) => { await api("POST", `/mgmt/staff/${id}/toggle`); await refresh() };
 
 /* ---------- start ---------- */
+/* ---------- Automatic compliance check (team decision, 16 Dec) ----------
+   The engineer ticks the stage's quality checks in the report. Glasshouse checks every report against the Chief
+   Engineer's standard (checks, sealed photos, GPS on site, standard version, milestone order). The Chief Engineer only
+   confirms a compliant report, or sends the comment Glasshouse wrote (and can edit it): a human stays accountable.
+   The Compliance tab becomes a dashboard. */
+const compT = it => T(it.k, Object.fromEntries(Object.entries(it.p || {}).map(([a, b]) => [a, typeof b === "string" ? T(b) : num(b)])));
+const compIcon = ok => ok === true ? `<span style="color:var(--ok)" aria-hidden="true">✓</span>` : ok === false ? `<span style="color:var(--bad)" aria-hidden="true">✗</span>` : `<span style="color:var(--warn)" aria-hidden="true">•</span>`;
+function compComment(c) {
+  const bad = c.items.filter(i => i.ok === false);
+  return [T("Not compliant with the {t} standard, version {n}:", { t: T(c.type || ""), n: num(c.version || 1) }), ...bad.map((i, k) => `${k + 1}. ${compT(i)}`), bad.length === 1 ? T("Please fix this and send the report again.") : T("Please fix these and send the report again.")].join("\n");
+}
+function compBox(c) {
+  if (!c) return "";
+  const n = c.items.filter(i => i.ok === false).length;
+  return `<div class="glass padS stack" style="gap:6px;margin:10px 0;border-color:${c.ok ? "rgba(134,184,155,.45)" : "rgba(224,127,114,.5)"}">
+    <div class="row between"><b style="font-weight:500">${T("Automatic compliance check")}</b>${c.ok ? `<span class="pill ok">${T("Compliant")}</span>` : `<span class="pill bad">${n === 1 ? T("Not compliant: 1 problem") : T("Not compliant: {n} problems", { n: num(n) })}</span>`}</div>
+    ${c.items.map(i => `<div class="row" style="gap:8px;align-items:flex-start">${compIcon(i.ok)}<span>${esc(compT(i))}</span></div>`).join("")}
+    <span class="hint">${T("Checked by Glasshouse against the {t} standard, version {n}.", { t: T(c.type || ""), n: num(c.version || 1) })}</span></div>`;
+}
+const _engReport = SCREENS.engineer.report;
+SCREENS.engineer.report = () => {
+  const r = _engReport(); const v = villa(ui.sel); if (!v) return r; const i = cur(v);
+  const box = `<fieldset class="field" style="border:none;padding:0;margin:0"><legend class="hint" style="margin-bottom:6px">${T("Quality checks you did in this milestone (from the Chief Engineer's standard)")}</legend>${CHECKS[i].map((c, k) => `<label class="check"><input type="checkbox" name="chk" value="${k}"> ${T(c)}</label>`).join("")}<span class="hint">${T("For “Milestone complete”, every check must be done. Glasshouse checks the report against the standard before the Chief Engineer sees it.")}</span></fieldset>`;
+  r[1] = T("Choose what was done, tick the quality checks you did and add photos. Time and GPS are added to the photos automatically. Glasshouse checks each report against the standard, then the Chief Engineer confirms it before the owner sees it.");
+  r[2] = r[2].replace('<div class="field"><label for="rp">', box + '<div class="field"><label for="rp">');
+  return r;
+};
+SCREENS.chief.review = () => {
+  const rs = S.reports.filter(r => r.status === "review");
+  return [T("Review reports"), T("Glasshouse checks every report against the unit-type standard. Confirm a compliant report, or send the comment Glasshouse wrote for a report that is not compliant. You can edit it first."), card(rs.map(r => {
+    const v = villa(r.villa), t = S.types[v.type], c = r.comp;
+    const ph = r.photos.length ? r.photos : [0, 1, 2].slice(0, Math.max(1, Math.min(3, r.count))).map(n => sitePhoto(v, r.ms, n + 3, fmt(r.date))).filter(Boolean);
+    const actions = !c || c.ok
+      ? `<div class="row"><button class="btn primary" data-a="confirm" data-id="${r.id}">${r.kind === "complete" ? T("Confirm stage") : T("Confirm update")}</button><button class="btn" data-a="return" data-id="${r.id}">${T("Return with comment")}</button><button class="btn ghost" data-a="inspect" data-id="${r.villa}">${ICON.cube} ${T("Inspect in 3D")}</button></div>`
+      : `<form class="stack" data-f="autoReturn" data-id="${r.id}" style="gap:8px"><div class="field"><label for="ac-${esc(r.id)}">${T("Comment to the engineer, written by Glasshouse. You can edit it before sending.")}</label><textarea class="input" id="ac-${esc(r.id)}" name="c" rows="5" required>${esc(compComment(c))}</textarea></div>
+         <div class="row"><button class="btn primary">${T("Send comment")}</button><button type="button" class="btn ghost" data-a="inspect" data-id="${r.villa}">${ICON.cube} ${T("Inspect in 3D")}</button></div></form>`;
+    return `<div class="list-item"><div class="row between"><div><h3>${r.villa}: ${msName(r.ms, r)}</h3><p class="hint">${T("{t} standard, version {n}", { t: T(t.name), n: num(t.version) })}, ${esc(staff(r.by).name)}, ${fmt(r.date)}</p></div><span class="pill gold">${r.kind === "complete" ? T("Stage finished") : T("Progress update")}, ${num(r.pct)}%</span></div>
+     <p>${esc(T(r.note))}</p><div class="thumbs">${ph.map(p => `<span style="position:relative;display:inline-block"><img src="${p}" alt="${T("Site photo")}" style="width:150px;height:112px">${sealBadge(regPh(p, r.villa, msName(r.ms, r), r.date))}</span>`).join("")}</div>
+     ${compBox(c)}${actions}</div>`;
+  }).join("") || `<p class="empty">${T("Nothing waiting for review.")}</p>`)];
+};
+F.autoReturn = async (f, g) => { await api("POST", `/chief/reports/${encodeURIComponent(f.dataset.id)}/return`, { comment: g("c") }); await refresh(T("Comment sent to the engineer")) };
+SCREENS.chief.compliance = () => {
+  const vs = S.villas; let passed = 0, total = 0;
+  const rows = vs.map(v => {
+    const comp = S.compliance[v.id] || {}, u = Math.min(cur(v), 9); let n = 0, t = 0;
+    for (let i = 0; i <= u; i++) CHECKS[i].forEach((_, k) => { t++; if (comp[i + "." + k]) n++ });
+    passed += n; total += t;
+    const w = S.reports.find(r => r.villa === v.id && r.status === "review");
+    return { v, n, t, w, p: pct(v), pl: plannedPct(v) };
+  });
+  const waiting = S.reports.filter(r => r.status === "review"), wOk = waiting.filter(r => r.comp && r.comp.ok).length, wBad = waiting.length - wOk;
+  const avg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0;
+  const prog = avg(rows.map(x => x.p)), plan = avg(rows.map(x => x.pl)), pc = total ? Math.round(passed / total * 100) : 0;
+  const problems = waiting.filter(r => r.comp && !r.comp.ok);
+  const missed = {}; S.reports.filter(r => r.comp && r.status !== "confirmed").forEach(r => r.comp.items.filter(i => i.ok === false).forEach(i => { const k = compT(i); missed[k] = (missed[k] || 0) + 1 }));
+  return [T("Compliance dashboard"), T("Glasshouse checks every report against the standards automatically. This page shows how the units stand: quality checks passed, what is not compliant and the overall progress."), `
+  <div class="grid3">
+   <div class="glass stat"><span class="l">${T("Quality checks passed")}</span><span class="v num">${num(passed)}/${num(total)}</span><div class="bar"><i style="width:${pc}%"></i></div><span class="hint">${T("{p}% of the checks due so far", { p: num(pc) })}</span></div>
+   <button class="glass stat" data-a="nav" data-v="review" style="text-align:start;cursor:pointer"><span class="l">${T("Reports waiting for you")}</span><span class="v num">${num(waiting.length)}</span><span class="hint">${T("{a} compliant · {b} not compliant", { a: num(wOk), b: num(wBad) })}</span></button>
+   <div class="glass stat"><span class="l">${T("Overall progress")}</span><span class="v num">${num(prog)}%</span><div class="bar"><i style="width:${prog}%"></i></div><span class="hint">${T("Planned by today: {p}%", { p: num(plan) })}</span></div></div>
+  ${card(`<h3>${T("Not compliant now")}</h3>${problems.map(r => `<div class="list-item"><div class="row between"><b style="font-weight:500">${r.villa}: ${msName(r.ms, r)}</b><span class="pill bad">${T("Waiting for your comment")}</span></div>${r.comp.items.filter(i => i.ok === false).map(i => `<div class="row" style="gap:8px">${compIcon(false)}<span>${esc(compT(i))}</span></div>`).join("")}</div>`).join("") || `<p class="empty">${T("Every report waiting for you is compliant.")}</p>`}
+    ${Object.keys(missed).length ? `<div class="hr" style="margin:12px 0"></div><h3>${T("Problems found in open reports")}</h3>${Object.entries(missed).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<div class="row between"><span>${esc(k)}</span><span class="pill dim">${num(n)}</span></div>`).join("")}` : ""}`)}
+  ${card(`<h3>${T("Unit by unit")}</h3><div class="tablewrap"><table><thead><tr><th>${T("Unit")}</th><th>${T("Milestone")}</th><th>${T("Progress")}</th><th>${T("Quality checks passed")}</th><th>${T("Report waiting")}</th></tr></thead><tbody>
+    ${rows.map(x => `<tr><td>${x.v.id}</td><td>${num(Math.min(cur(x.v), 9) + 1)}. ${msName(Math.min(cur(x.v), 9), x.v)}</td><td>${num(x.p)}% <span class="hint">/ ${num(x.pl)}%</span></td><td>${num(x.n)}/${num(x.t)}</td><td>${x.w ? (x.w.comp && !x.w.comp.ok ? `<span class="pill bad">${T("Not compliant")}</span>` : `<span class="pill ok">${T("Compliant")}</span>`) : `<span class="hint">—</span>`}</td></tr>`).join("")}</tbody></table></div>`)}`];
+};
+NAV.chief = NAV.chief.map(([k, l]) => k === "compliance" ? [k, "Compliance dashboard"] : [k, l]);
+Object.assign(AR, {
+  "Automatic compliance check": "فحص المطابقة التلقائي", "Compliant": "مطابق", "Not compliant": "غير مطابق",
+  "Not compliant: 1 problem": "غير مطابق: مشكلة واحدة", "Not compliant: {n} problems": "غير مطابق: {n} مشكلات",
+  "Checked by Glasshouse against the {t} standard, version {n}.": "فحصه Glasshouse مقابل معيار {t}، الإصدار {n}.",
+  "Not done: {c}": "لم يُنجز: {c}", "All {n} quality checks of this stage are done.": "تم إنجاز كل فحوص الجودة لهذه المرحلة ({n}).",
+  "{d} of {n} quality checks of this stage done so far.": "تم إنجاز {d} من {n} من فحوص الجودة لهذه المرحلة حتى الآن.",
+  "{n} sealed photos (SHA-256).": "{n} صور مختومة (SHA-256).", "No site photos attached.": "لا توجد صور من الموقع.",
+  "Location not shared, so it could not be checked.": "لم تتم مشاركة الموقع، فلم يمكن فحصه.",
+  "Photos taken on the project site ({m} m away).": "الصور مأخوذة في موقع المشروع (على بعد {m} م).",
+  "Photos taken {d} km from the project site.": "الصور مأخوذة على بعد {d} كم من موقع المشروع.",
+  "Made with the current {t} standard, version {n}.": "تم وفق معيار {t} الحالي، الإصدار {n}.",
+  "Made with version {a} of the {t} standard; the current version is {b}.": "تم وفق الإصدار {a} من معيار {t}؛ الإصدار الحالي هو {b}.",
+  "The previous milestone is confirmed.": "المرحلة السابقة مؤكدة.", "The previous milestone ({s}) is not confirmed yet.": "المرحلة السابقة ({s}) لم تُؤكد بعد.",
+  "Not compliant with the {t} standard, version {n}:": "غير مطابق لمعيار {t}، الإصدار {n}:", "Please fix these and send the report again.": "يرجى إصلاح ذلك وإرسال التقرير مرة أخرى.", "Please fix this and send the report again.": "يرجى إصلاح ذلك وإرسال التقرير مرة أخرى.",
+  "Comment to the engineer, written by Glasshouse. You can edit it before sending.": "تعليق للمهندس كتبه Glasshouse. يمكنك تعديله قبل الإرسال.",
+  "Send comment": "أرسل التعليق", "Comment sent to the engineer": "أُرسل التعليق إلى المهندس",
+  "Glasshouse checks every report against the unit-type standard. Confirm a compliant report, or send the comment Glasshouse wrote for a report that is not compliant. You can edit it first.": "يفحص Glasshouse كل تقرير مقابل معيار نوع الوحدة. أكّد التقرير المطابق، أو أرسل التعليق الذي كتبه Glasshouse للتقرير غير المطابق، ويمكنك تعديله أولاً.",
+  "Quality checks you did in this milestone (from the Chief Engineer's standard)": "فحوص الجودة التي أنجزتها في هذه المرحلة (من معيار كبير المهندسين)",
+  "For “Milestone complete”, every check must be done. Glasshouse checks the report against the standard before the Chief Engineer sees it.": "عند اختيار «المرحلة مكتملة» يجب إنجاز كل الفحوص. يفحص Glasshouse التقرير مقابل المعيار قبل أن يراه كبير المهندسين.",
+  "Choose what was done, tick the quality checks you did and add photos. Time and GPS are added to the photos automatically. Glasshouse checks each report against the standard, then the Chief Engineer confirms it before the owner sees it.": "اختر ما تم إنجازه، وحدد فحوص الجودة التي أنجزتها، وأضف الصور. يُضاف الوقت والموقع إلى الصور تلقائياً. يفحص Glasshouse كل تقرير مقابل المعيار، ثم يؤكده كبير المهندسين قبل أن يراه المالك.",
+  "Compliance dashboard": "لوحة المطابقة", "Glasshouse checks every report against the standards automatically. This page shows how the units stand: quality checks passed, what is not compliant and the overall progress.": "يفحص Glasshouse كل تقرير مقابل المعايير تلقائياً. تعرض هذه الصفحة وضع الوحدات: فحوص الجودة المجتازة، وما هو غير مطابق، والتقدم العام.",
+  "Quality checks passed": "فحوص الجودة المجتازة", "{p}% of the checks due so far": "{p}% من الفحوص المستحقة حتى الآن", "Reports waiting for you": "تقارير بانتظارك",
+  "{a} compliant · {b} not compliant": "{a} مطابق · {b} غير مطابق", "Overall progress": "التقدم العام", "Planned by today: {p}%": "المخطط حتى اليوم: {p}%",
+  "Not compliant now": "غير المطابق الآن", "Waiting for your comment": "بانتظار تعليقك", "Every report waiting for you is compliant.": "كل التقارير التي بانتظارك مطابقة.",
+  "Problems found in open reports": "المشكلات في التقارير المفتوحة", "Unit by unit": "وحدة وحدة", "Progress": "التقدم", "Report waiting": "تقرير بالانتظار"
+});
+
 (async () => {
   try { await loadState() } catch (e) { toast(e.message) }
   if (session && session.role !== "guest" && !TOKEN) { setSession(null) }
