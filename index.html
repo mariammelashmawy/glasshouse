@@ -897,13 +897,13 @@ const stepsBar=(n,of)=>`<div class="steps">${Array.from({length:of},(_,i)=>`<i c
 function faceView(){
   const F=ui.face, err=ui.err?`<p class="err" role="alert">${esc(ui.err)}</p>`:"";
   const title=F.enrol?T("Set up Face ID"):T("Face ID");
-  const sub=F.enrol?T("Take a clear photo of your face. Next time, Glasshouse will recognise you."):T("Look at your camera to confirm it's you, {n}.",{n:esc(F.name)});
+  const sub=F.enrol?T("Use your phone's Face ID or your laptop's fingerprint or Windows Hello. Next time, Glasshouse will recognise you."):T("Use Face ID or your fingerprint to confirm it's you, {n}.",{n:esc(F.name)});
   if(F.code) return `<form class="glass login-card" data-f="faceCode">${back()}<div><h2>${T("Use a code instead")}</h2><p class="hint" style="margin-top:4px">${T("Enter the code sent to your registered mobile.")}</p></div>${otp(F.codeLen)}${err}<button class="btn primary">${T("Verify and log in")}</button>
     <div class="demo">${F.demo?T("Demo code (test accounts only)"):""}: <span dir="ltr">${F.codeVal}</span> <button type="button" class="btn sm" data-a="fillCode">${T("Fill in")}</button></div></form>`;
   return `<div class="glass login-card">${back()}${F.enrol?stepsBar(4,5):""}<div><h2>${title}</h2><p class="hint" style="margin-top:4px">${sub}</p></div>
     <div class="face ${F.state==="scan"?"scanning":""} ${F.state==="ok"?"ok":""}">${F.img?`<img src="${F.img}" alt="${T("Your photo")}">`:ICON.face}<span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span><span class="scanline"></span></div>
     <p class="hint" style="text-align:center" aria-live="polite">${F.state==="scan"?T("Checking your face…"):F.state==="ok"?T("Face recognised"):T("Good light, no sunglasses.")}</p>
-    ${err}<div class="row" style="justify-content:center"><label class="btn primary" for="cam">${T("Open camera")}</label><input id="cam" type="file" accept="image/*" capture="user" style="position:absolute;left:-9999px"><button class="btn" data-a="faceDemo">${T("Use Face ID")}</button></div>
+    ${err}<div class="row" style="justify-content:center"><button class="btn primary" data-a="faceDemo">${T("Use Face ID")}</button></div>
     ${`<button class="btn sm ghost" data-a="faceCode">${T("Can't use Face ID? Use a code instead")}</button>`}</div>`;
 }
 function startFace(o){ui.face={state:"idle",img:null,...o};ui.err="";render()}
@@ -2637,7 +2637,7 @@ document.addEventListener("change", e => {
 }, true);
 
 /* ---------- second login step: real Face ID / fingerprint (passkeys), or an emailed code ---------- */
-Object.assign(AR, { "Use Face ID": "استخدم بصمة الوجه", "Demo code (test accounts only)": "رمز تجريبي (للحسابات التجريبية فقط)", "Code sent to {e}": "أُرسل الرمز إلى {e}",
+Object.assign(AR, { "Use Face ID": "استخدم بصمة الوجه", "Use your phone's Face ID or your laptop's fingerprint or Windows Hello. Next time, Glasshouse will recognise you.": "استخدم بصمة الوجه في هاتفك أو بصمة الإصبع أو Windows Hello في حاسوبك. في المرة القادمة سيتعرّف عليك Glasshouse.", "Use Face ID or your fingerprint to confirm it's you, {n}.": "استخدم بصمة الوجه أو بصمة الإصبع لتأكيد هويتك يا {n}.", "Demo code (test accounts only)": "رمز تجريبي (للحسابات التجريبية فقط)", "Code sent to {e}": "أُرسل الرمز إلى {e}",
   "This device can't use Face ID or a fingerprint here. Use a code instead.": "هذا الجهاز لا يدعم بصمة الوجه أو الإصبع هنا. استخدم رمزاً بدلاً منها.",
   "Press Fill in, then Continue. On the Face ID screen use Face ID or a fingerprint, or choose a code instead: test accounts see the code on screen.": "اضغط تعبئة ثم متابعة. في شاشة بصمة الوجه استخدم بصمة الوجه أو الإصبع، أو اختر رمزاً: الحسابات التجريبية ترى الرمز على الشاشة." });
 const b64u = { enc: b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""),
