@@ -10,7 +10,7 @@ JS = """() => { const W = innerWidth, out = [];
       let p = el.parentElement, clipped = false;
       while (p && p !== document.body) { const o = getComputedStyle(p).overflowX; if (o === 'auto' || o === 'hidden' || o === 'scroll') { clipped = true; break; } p = p.parentElement; }
       if (!clipped) out.push(`${el.tagName.toLowerCase()}.${[...el.classList].join('.')} [${Math.round(r.left)}..${Math.round(r.right)}] pos=${getComputedStyle(el).position} "${(el.innerText||el.value||'').slice(0,40).replace(/\\n/g,' ')}"`); } }
-  return out.slice(0, 8); }"""
+  return out.filter((x,i,a)=>true).slice(-10); }"""
 
 
 async def main():

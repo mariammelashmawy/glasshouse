@@ -6,6 +6,9 @@
   5. Sales sees when an access code was sent, not the code itself (codes are stored only as hashes).
   6. "Use a code instead" is also offered when setting up Face ID (for laptops without Face ID or a fingerprint reader).
   7. The Face ID screen is real: "Demo scan" becomes "Use Face ID" (passkeys); the code is emailed (test accounts see it on screen).
+  8. Layout fix (approved by the team, 16 Dec): no sideways scrolling. On phones (under 700px wide) columns may shrink to the
+     screen width; in Arabic the 7 hidden labels no longer sit 9999px off-screen (right-to-left pages could scroll to them).
+     Laptop and tablet layouts are unchanged.
 Then appends api-layer.js and the files that make it installable on a phone (PWA)."""
 import pathlib, sys
 API_BASE = sys.argv[1] if len(sys.argv) > 1 else ""   # e.g. https://<ref>.supabase.co/functions/v1/api ; empty = same site
@@ -27,6 +30,21 @@ R = [
      '<meta name="theme-color" content="#0C1519">\n<meta name="apple-mobile-web-app-capable" content="yes">\n'
      '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<link rel="apple-touch-icon" href="icon-192.png">\n<script>window.GLASSHOUSE_API = "' + API_BASE + '";</script>'),
 ]
+FIX_CSS = """
+/* 8. No sideways scrolling (see build.py) */
+[style*="left:-9999px"]{left:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+@media (max-width:700px){
+  .main>*,.grid2>*,.grid3>*,.stack>*,.split>*,.glass>*,.row>*,form>*{min-width:0}
+  .grid2{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+  .grid3{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+  select,.input{max-width:100%;min-width:0}
+  .pill{white-space:normal;max-width:100%}
+  .grid2[style*="grid-template-columns"]:not([style*="columns:1fr 1fr"]){grid-template-columns:minmax(0,1fr)!important}
+  .main{overflow-wrap:anywhere}
+  .main table{overflow-wrap:normal}
+}
+"""
+R.append(("</style>", FIX_CSS + "</style>"))
 for a, b in R:
     assert src.count(a) == 1, f"expected exactly one: {a[:60]}"
     src = src.replace(a, b)
