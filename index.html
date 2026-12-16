@@ -2840,11 +2840,6 @@ F.cheque = async (f, g) => {
 };
 
 /* ---------- management ---------- */
-F.mdecF = async (f, g, fd, e) => {
-  const d = (e.submitter && e.submitter.value) || "approved";
-  await api("POST", `/mgmt/change-requests/${encodeURIComponent(f.dataset.id)}/decide`, { decision: d, extra_cost: Math.max(0, +g("a") || 0), note: g("n") });
-  await refresh(T("Decision saved and the owner was told"));
-};
 A.mdec = async (t, id) => { const x = S.extras.find(y => y.id === id); await api("POST", `/mgmt/change-requests/${encodeURIComponent(id)}/decide`, { decision: t.dataset.d, extra_cost: (x && x.amount) || 0, note: "" }); await refresh(T("Decision saved")) };
 F.newproj = async (f, g, fd) => {
   const tys = fd.getAll("ty"); if (!tys.length) { ui.err = T("Choose at least one standard."); render(); return }
@@ -2948,6 +2943,52 @@ Object.assign(AR, {
   "{a} compliant · {b} not compliant": "{a} مطابق · {b} غير مطابق", "Overall progress": "التقدم العام", "Planned by today: {p}%": "المخطط حتى اليوم: {p}%",
   "Not compliant now": "غير المطابق الآن", "Waiting for your comment": "بانتظار تعليقك", "Every report waiting for you is compliant.": "كل التقارير التي بانتظارك مطابقة.",
   "Problems found in open reports": "المشكلات في التقارير المفتوحة", "Unit by unit": "وحدة وحدة", "Progress": "التقدم", "Report waiting": "تقرير بالانتظار"
+});
+
+/* ---------- Sales is the link to owners (team decision, 16 Dec) ----------
+   Management's decision on a change request goes to Sales (internal note + notice), not to the owner.
+   Sales sends it to the owner from the Customer inbox; only then does the owner see it in Approvals. */
+function relayText(x) {
+  if (x.mgmt === "rejected") return T("Your change request \"{t}\" was not approved. {r}", { t: x.title, r: x.note || "" }).trim();
+  if (x.amount) return T("Your change request \"{t}\" was approved. Extra cost: {a}. Please accept or decline it in Approvals.", { t: x.title, a: egp(x.amount) });
+  return T("Your change request \"{t}\" was approved at no extra cost.", { t: x.title });
+}
+const _ticketView = ticketView;
+ticketView = function (t, side) {
+  let h = _ticketView(t, side);
+  if (side === "owner") return h;
+  h = h.split(`${T("Internal note to {r}", { r: T(undefined) })}`).join(T("Management to Sales"));
+  const x = t.x && S.extras.find(e => e.id === t.x);
+  if (x && x.mgmt !== "pending" && !x.sent) h = h.replace(xWord(x), x.mgmt === "rejected" ? T("Not approved by Management. Not sent to the owner yet.") : x.amount ? T("Approved by Management with an extra cost of {a}. Not sent to the owner yet.", { a: egp(x.amount) }) : T("Approved by Management at no extra cost. Not sent to the owner yet."));
+  if (side === "sales" && x && x.mgmt !== "pending" && !x.sent && t.status !== "closed") {
+    const form = `<form class="glass padS stack" data-f="xrelay" data-id="${t.id}" style="gap:8px;margin-top:10px;border-color:rgba(205,176,122,.45)">
+      <b style="font-weight:500">${T("Management decided. Send the decision to the owner")}</b>
+      <label class="hint" for="xr-${esc(t.id)}">${T("Your reply to the owner, written by Glasshouse. You can edit it before sending.")}</label>
+      <textarea class="input" id="xr-${esc(t.id)}" name="t" rows="3" required>${esc(relayText(x))}</textarea>
+      <div class="row"><button class="btn primary sm">${T("Send to the owner")}</button></div></form>`;
+    h = h.replace(/(<form class="row" data-f="treply")/, form + "$1");
+  }
+  return h;
+};
+F.xrelay = async (f, g) => { await api("POST", `/sales/change-requests/${encodeURIComponent(f.dataset.id)}/send-decision`, { text: g("t") }); ui.open = f.dataset.id; await refresh(T("Decision sent to the owner")) };
+F.mdecF = async (f, g, fd, e) => {
+  const d = (e.submitter && e.submitter.value) || "approved";
+  await api("POST", `/mgmt/change-requests/${encodeURIComponent(f.dataset.id)}/decide`, { decision: d, extra_cost: Math.max(0, +g("a") || 0), note: g("n") });
+  await refresh(T("Decision sent to Sales, who will tell the owner"));
+};
+SCREENS.mgmt.extraM = () => [T("Change requests"), T("Owner requests outside the unit-type standard, such as a different colour, closing the roof or adding a pool. You approve or reject each one and set any extra cost. Your decision goes to Sales, who tells the owner. Every decision is kept as a record."), card(S.extras.slice().sort((a, b) => (a.mgmt === "pending" ? 0 : 1) - (b.mgmt === "pending" ? 0 : 1) || b.date.localeCompare(a.date)).map(x => {
+  const v = villa(x.villa), o = owner(x.owner || v.owner);
+  return `<div class="list-item"><div class="row between"><div><h3>${x.villa}: ${esc(x.title)}</h3><span class="hint">${o ? esc(o.name) : ""}, ${fmt(x.date)} · ${T(S.types[v.type].name)}</span></div>${decPill(x.mgmt)}</div><p class="muted">${esc(x.reason)}</p>
+   ${x.mgmt === "pending" ? `<form class="row" data-f="mdecF" data-id="${x.id}" style="align-items:flex-end"><div class="field"><label for="ma${x.id}">${T("Extra cost (EGP), 0 if none")}</label><input class="input num" id="ma${x.id}" name="a" type="number" min="0" step="500" value="0" style="width:160px"></div><div class="field" style="flex:1;min-width:200px"><label for="mn${x.id}">${T("Note for Sales (passed on to the owner)")}</label><input class="input" id="mn${x.id}" name="n"></div><button class="btn primary sm" name="d" value="approved">${T("Approve")}</button><button class="btn danger sm" name="d" value="rejected">${T("Reject")}</button></form>`
+   : `<div class="kv"><div><span>${T("Decided")}</span>${fmt(x.decided)}, ${esc((staff(x.by) || {}).name || "")}</div><div><span>${T("Extra cost")}</span>${x.amount ? egp(x.amount) : T("None")}</div><div><span>${T("Owner told by Sales")}</span>${x.sent ? fmt(x.sent) : `<span class="pill warn" style="justify-self:start">${T("Waiting for Sales")}</span>`}</div><div><span>${T("Owner's answer")}</span>${x.cust === "na" ? "—" : decPill(x.cust)}</div></div>${x.note ? `<p class="gold">${esc(x.note)}</p>` : ""}`}</div>`;
+}).join("") || `<p class="empty">${T("No requests.")}</p>`)];
+Object.assign(AR, {
+  "Management to Sales": "من الإدارة إلى المبيعات", "Management decided. Send the decision to the owner": "قررت الإدارة. أرسل القرار إلى المالك",
+  "Your reply to the owner, written by Glasshouse. You can edit it before sending.": "ردك على المالك، كتبه Glasshouse. يمكنك تعديله قبل الإرسال.",
+  "Send to the owner": "أرسل إلى المالك", "Decision sent to the owner": "أُرسل القرار إلى المالك",
+  "Decision sent to Sales, who will tell the owner": "أُرسل القرار إلى المبيعات، وستُبلغ المالك",
+  "Owner requests outside the unit-type standard, such as a different colour, closing the roof or adding a pool. You approve or reject each one and set any extra cost. Your decision goes to Sales, who tells the owner. Every decision is kept as a record.": "طلبات الملاك خارج معيار نوع الوحدة، مثل لون مختلف أو إغلاق السطح أو إضافة مسبح. توافق أو ترفض كل طلب وتحدد أي تكلفة إضافية. يذهب قرارك إلى المبيعات لتُبلغ المالك. يُحفظ كل قرار كسجل.",
+  "Note for Sales (passed on to the owner)": "ملاحظة للمبيعات (تُبلغ للمالك)", "Not approved by Management. Not sent to the owner yet.": "لم توافق الإدارة. لم يُرسل إلى المالك بعد.", "Approved by Management with an extra cost of {a}. Not sent to the owner yet.": "وافقت الإدارة بتكلفة إضافية قدرها {a}. لم يُرسل إلى المالك بعد.", "Approved by Management at no extra cost. Not sent to the owner yet.": "وافقت الإدارة دون تكلفة إضافية. لم يُرسل إلى المالك بعد.", "Owner told by Sales": "أبلغت المبيعات المالك", "Waiting for Sales": "بانتظار المبيعات"
 });
 
 (async () => {
