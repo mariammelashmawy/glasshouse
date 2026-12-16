@@ -96,9 +96,9 @@ flowchart LR
 ## Tests
 
 - `backend/tests/test_rules.py`: 29 automated tests of the rules and permissions, run over HTTP against the Supabase function
-  (`GH_BASE=…`). All pass.
+  (`GH_BASE=…`). Last live run, 16 Dec 2026: 29/29 pass.
 - `frontend/e2e_actions.py`: a real Chrome browser performs 20 actions across all roles, including phone-size screens for the
-  owner and the engineer, and checks the database result. 20/20 pass.
+  owner and the engineer, and checks the database result. Last live run on the GitHub Pages site, 16 Dec 2026: 20/20 pass.
 - `frontend/e2e.py`: opens every menu of every role (no JavaScript errors), and tests the real passkey setup and sign-in with
   Chrome's virtual authenticator.
 
@@ -112,4 +112,4 @@ flowchart LR
 | **Payments** | By design, Glasshouse never takes payments (proposal 3.1). Finance records cheques and receipts. |
 | **Demo data** | The demo data is re-dated so that "today" is the day it was loaded; the same situations, such as Rana's late villa, always exist. |
 
-Source code: `github.com/mariammelashmawy/glasshouse` (private).
+Source code (public): https://github.com/mariammelashmawy/glasshouse

@@ -14,7 +14,7 @@ Backend: `backend/app` (FastAPI, SQLAlchemy). Tables follow the write-up ERD (27
 Run: `cd backend && python3 -c "from app.db import reset_database; reset_database()" && uvicorn app.main:app`.
 Demo logins: OWN-1047/Omar#2026, OWN-1063/Rana#2026, SLS-118, ENG-204, ENG-311, CHF-001, FIN-207, MD-001 (all Glass#2026).
 
-Progress: Supabase version DONE locally (29/29 pytest over HTTP, 20/20 browser on static site, passkeys, viewer). Function `api` deployed. Site built by scripts/build_pages.py → branch gh-pages. Waiting: user enables Pages (Student Pack) + allows *.supabase.co, then live tests, pg_cron, guide update, retire Vercel.
+Progress (16 Dec 12:45): LIVE on GitHub Pages + Supabase. Repo public, Pages from gh-pages. Live tests: 29/29 pytest (GH_BASE, reset via /admin/reset-demo since workspace can't reach the pooler), 20/20 e2e_actions, passkey OK, Swagger 57 ops, DB viewer + ERD OK. Swagger UI + mermaid vendored in scripts/vendor (no CDN). pg_cron set. Remaining: ask user before retiring Vercel; open question on removing 'Open camera' button.
 Stage 3 frontend wiring, 4 deploy, 5 live test + REVIEWER_GUIDE.md.
 Never change what the prototype does without asking the user.
 
