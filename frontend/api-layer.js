@@ -332,28 +332,24 @@ SCREENS.chief.review = () => {
 };
 F.autoReturn = async (f, g) => { await api("POST", `/chief/reports/${encodeURIComponent(f.dataset.id)}/return`, { comment: g("c") }); await refresh(T("Comment sent to the engineer")) };
 SCREENS.chief.compliance = () => {
-  const vs = S.villas; let passed = 0, total = 0;
+  const vs = S.villas;
   const rows = vs.map(v => {
-    const comp = S.compliance[v.id] || {}, u = Math.min(cur(v), 9); let n = 0, t = 0;
-    for (let i = 0; i <= u; i++) CHECKS[i].forEach((_, k) => { t++; if (comp[i + "." + k]) n++ });
-    passed += n; total += t;
     const w = S.reports.find(r => r.villa === v.id && r.status === "review");
-    return { v, n, t, w, p: pct(v), pl: plannedPct(v) };
+    return { v, w, p: pct(v), pl: plannedPct(v) };
   });
   const waiting = S.reports.filter(r => r.status === "review"), wOk = waiting.filter(r => r.comp && r.comp.ok).length, wBad = waiting.length - wOk;
   const avg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0;
-  const prog = avg(rows.map(x => x.p)), plan = avg(rows.map(x => x.pl)), pc = total ? Math.round(passed / total * 100) : 0;
+  const prog = avg(rows.map(x => x.p)), plan = avg(rows.map(x => x.pl));
   const problems = waiting.filter(r => r.comp && !r.comp.ok);
   const missed = {}; S.reports.filter(r => r.comp && r.status !== "confirmed").forEach(r => r.comp.items.filter(i => i.ok === false).forEach(i => { const k = compT(i); missed[k] = (missed[k] || 0) + 1 }));
-  return [T("Compliance dashboard"), T("Glasshouse checks every report against the standards automatically. This page shows how the units stand: quality checks passed, what is not compliant and the overall progress."), `
-  <div class="grid3">
-   <div class="glass stat"><span class="l">${T("Quality checks passed")}</span><span class="v num">${num(passed)}/${num(total)}</span><div class="bar"><i style="width:${pc}%"></i></div><span class="hint">${T("{p}% of the checks due so far", { p: num(pc) })}</span></div>
+  return [T("Compliance dashboard"), T("Glasshouse checks every report against the standards automatically. This page shows how the units stand: what is not compliant and the overall progress."), `
+  <div class="grid2">
    <button class="glass stat" data-a="nav" data-v="review" style="text-align:start;cursor:pointer"><span class="l">${T("Reports waiting for you")}</span><span class="v num">${num(waiting.length)}</span><span class="hint">${T("{a} compliant · {b} not compliant", { a: num(wOk), b: num(wBad) })}</span></button>
    <div class="glass stat"><span class="l">${T("Overall progress")}</span><span class="v num">${num(prog)}%</span><div class="bar"><i style="width:${prog}%"></i></div><span class="hint">${T("Planned by today: {p}%", { p: num(plan) })}</span></div></div>
   ${card(`<h3>${T("Not compliant now")}</h3>${problems.map(r => `<div class="list-item"><div class="row between"><b style="font-weight:500">${r.villa}: ${msName(r.ms, r)}</b><span class="pill bad">${T("Waiting for your comment")}</span></div>${r.comp.items.filter(i => i.ok === false).map(i => `<div class="row" style="gap:8px">${compIcon(false)}<span>${esc(compT(i))}</span></div>`).join("")}</div>`).join("") || `<p class="empty">${T("Every report waiting for you is compliant.")}</p>`}
     ${Object.keys(missed).length ? `<div class="hr" style="margin:12px 0"></div><h3>${T("Problems found in open reports")}</h3>${Object.entries(missed).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<div class="row between"><span>${esc(k)}</span><span class="pill dim">${num(n)}</span></div>`).join("")}` : ""}`)}
-  ${card(`<h3>${T("Unit by unit")}</h3><div class="tablewrap"><table><thead><tr><th>${T("Unit")}</th><th>${T("Milestone")}</th><th>${T("Progress")}</th><th>${T("Quality checks passed")}</th><th>${T("Report waiting")}</th></tr></thead><tbody>
-    ${rows.map(x => `<tr><td>${x.v.id}</td><td>${num(Math.min(cur(x.v), 9) + 1)}. ${msName(Math.min(cur(x.v), 9), x.v)}</td><td>${num(x.p)}% <span class="hint">/ ${num(x.pl)}%</span></td><td>${num(x.n)}/${num(x.t)}</td><td>${x.w ? (x.w.comp && !x.w.comp.ok ? `<span class="pill bad">${T("Not compliant")}</span>` : `<span class="pill ok">${T("Compliant")}</span>`) : `<span class="hint">—</span>`}</td></tr>`).join("")}</tbody></table></div>`)}`];
+  ${card(`<h3>${T("Unit by unit")}</h3><div class="tablewrap"><table><thead><tr><th>${T("Unit")}</th><th>${T("Milestone")}</th><th>${T("Progress")}</th><th>${T("Report waiting")}</th></tr></thead><tbody>
+    ${rows.map(x => `<tr><td>${x.v.id}</td><td>${num(Math.min(cur(x.v), 9) + 1)}. ${msName(Math.min(cur(x.v), 9), x.v)}</td><td>${num(x.p)}% <span class="hint">/ ${num(x.pl)}%</span></td><td>${x.w ? (x.w.comp && !x.w.comp.ok ? `<span class="pill bad">${T("Not compliant")}</span>` : `<span class="pill ok">${T("Compliant")}</span>`) : `<span class="hint">—</span>`}</td></tr>`).join("")}</tbody></table></div>`)}`];
 };
 NAV.chief = NAV.chief.map(([k, l]) => k === "compliance" ? [k, "Compliance dashboard"] : [k, l]);
 Object.assign(AR, {
@@ -379,7 +375,7 @@ Object.assign(AR, {
   "Quality checks you did in this milestone (from the Chief Engineer's standard)": "فحوص الجودة التي أنجزتها في هذه المرحلة (من معيار كبير المهندسين)",
   "For “Milestone complete”, every check must be done. Glasshouse checks the report against the standard before the Chief Engineer sees it.": "عند اختيار «المرحلة مكتملة» يجب إنجاز كل الفحوص. يفحص Glasshouse التقرير مقابل المعيار قبل أن يراه كبير المهندسين.",
   "Choose what was done, tick the quality checks you did and add photos. Time and GPS are added to the photos automatically. Glasshouse checks each report against the standard, then the Chief Engineer confirms it before the owner sees it.": "اختر ما تم إنجازه، وحدد فحوص الجودة التي أنجزتها، وأضف الصور. يُضاف الوقت والموقع إلى الصور تلقائياً. يفحص Glasshouse كل تقرير مقابل المعيار، ثم يؤكده كبير المهندسين قبل أن يراه المالك.",
-  "Compliance dashboard": "لوحة المطابقة", "Glasshouse checks every report against the standards automatically. This page shows how the units stand: quality checks passed, what is not compliant and the overall progress.": "يفحص Glasshouse كل تقرير مقابل المعايير تلقائياً. تعرض هذه الصفحة وضع الوحدات: فحوص الجودة المجتازة، وما هو غير مطابق، والتقدم العام.",
+  "Compliance dashboard": "لوحة المطابقة", "Glasshouse checks every report against the standards automatically. This page shows how the units stand: what is not compliant and the overall progress.": "يفحص Glasshouse كل تقرير مقابل المعايير تلقائياً. تعرض هذه الصفحة وضع الوحدات: ما هو غير مطابق، والتقدم العام.",
   "Quality checks passed": "فحوص الجودة المجتازة", "{p}% of the checks due so far": "{p}% من الفحوص المستحقة حتى الآن", "Reports waiting for you": "تقارير بانتظارك",
   "{a} compliant · {b} not compliant": "{a} مطابق · {b} غير مطابق", "Overall progress": "التقدم العام", "Planned by today: {p}%": "المخطط حتى اليوم: {p}%",
   "Not compliant now": "غير المطابق الآن", "Waiting for your comment": "بانتظار تعليقك", "Every report waiting for you is compliant.": "كل التقارير التي بانتظارك مطابقة.",

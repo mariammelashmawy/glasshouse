@@ -2,7 +2,8 @@
   1. 'today' is no longer frozen: it comes from the server (Cairo date).
   2. Data is no longer read from the browser's storage: it is loaded from the API (api-layer.js).
   3. Ticking a check in the 3D inspection is saved through the API.
-  4. The login-screen drawing uses KH-V07's demo progress, as in the prototype (guests do not receive owners' progress).
+  4. The login-screen drawing shows a lit, nearly finished house (fixed, guests do not receive owners' progress).
+     The left column stays in view on wide screens so the drawing is seen without scrolling (user request 16 Dec).
   5. Sales sees when an access code was sent, not the code itself (codes are stored only as hashes).
   6. "Use a code instead" is also offered when setting up Face ID (for laptops without Face ID or a fingerprint reader).
   7. The Face ID screen is real: "Demo scan" becomes "Use Face ID" (passkeys); the code is emailed (test accounts see it on screen).
@@ -21,7 +22,7 @@ R = [
     ('const TODAY="2026-11-24";', 'let TODAY="2026-11-24";'),
     ('let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}', 'let S=null;'),
     ('comp[key]=!comp[key];save();toast(comp[key]?T("Check marked as passed"):T("Check unmarked"));render()', 'comp[key]=!comp[key];GH.tick(v.id,key,comp[key])'),
-    ('villaSVG(villa("KH-V07").ms)', 'villaSVG(MS.map((_,i)=>i<5?"done":i===5?"progress":"todo"))'),  # welcome drawing: KH-V07's demo progress (guests do not receive owners' progress)
+    ('villaSVG(villa("KH-V07").ms)', 'villaSVG(MS.map((_,i)=>i<8?"done":i===8?"progress":"todo"))'),  # welcome drawing: a lit, nearly finished house (user request 16 Dec)
     ('<b class="gold" dir="ltr">${o.code}</b>', '<b class="gold" dir="ltr">${o.codeSent?T("sent on {d}",{d:fmt(o.codeSent)}):"—"}</b>'),
     ('<label class="btn primary" for="cam">${T("Open camera")}</label><input id="cam" type="file" accept="image/*" capture="user" style="position:absolute;left:-9999px"><button class="btn" data-a="faceDemo">${T("Demo scan")}</button>',
      '<button class="btn primary" data-a="faceDemo">${T("Use Face ID")}</button>'),
@@ -36,6 +37,7 @@ R = [
      '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<link rel="apple-touch-icon" href="icon-192.png">\n<script>window.GLASSHOUSE_API = "' + API_BASE + '";</script>'),
 ]
 FIX_CSS = """
+@media (min-width:981px){.ent-art{position:sticky;top:0;height:100vh;align-self:start;justify-content:flex-start;gap:clamp(14px,3.2vh,36px)}.ent-art .villa{margin:auto -10px 0;max-height:46vh}.ent-art .villa svg{max-height:46vh}.ent-title{font-size:clamp(40px,6vh,58px)}}
 /* 8. No sideways scrolling (see build.py) */
 [style*="left:-9999px"]{left:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
 @media (max-width:700px){
@@ -49,6 +51,10 @@ FIX_CSS = """
   .main table{overflow-wrap:normal}
 }
 """
+# 10. Management dashboard: "Villas on time" is a share of villas, so it shows a % (user request 16 Dec).
+R.append(('const bar=(l,v,h,k)=>`<div><div class="row between"><span class="hint">${l}${ib(k)}</span><b class="num">${num(v)}</b></div>',
+          'const bar=(l,v,h,k,u="")=>`<div><div class="row between"><span class="hint">${l}${ib(k)}</span><b class="num">${num(v)}${u}</b></div>'))
+R.append((',d:num(BUFFER)}),"onTime")}', ',d:num(BUFFER)}),"onTime","%")}'))
 R.append(("</style>", FIX_CSS + "</style>"))
 for a, b in R:
     assert src.count(a) == 1, f"expected exactly one: {a[:60]}"

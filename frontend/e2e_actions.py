@@ -114,7 +114,7 @@ async def main():
         s = await state(pg); check("Chief Engineer sends the comment Glasshouse wrote for a non-compliant report", ok and any(r["status"] == "returned" and (r["comment"] or "").startswith("Not compliant with") for r in s["reports"]))
         await nav(pg, "compliance")
         txt = await pg.evaluate("document.querySelector('main, .main').innerText")
-        check("Compliance dashboard shows checks, problems and progress", all(x in txt for x in ("Quality checks passed", "Not compliant now", "Overall progress", "Unit by unit")))
+        check("Compliance dashboard shows problems and progress (no quality-check score)", all(x in txt for x in ("Not compliant now", "Overall progress", "Unit by unit")) and "Quality checks passed" not in txt)
         check("No JavaScript errors (chief)", not pg.errs, "; ".join(pg.errs[:2])); await pg.close()
 
         # Finance: mark a due installment received
