@@ -52,7 +52,7 @@ const AREAS: [string, string[]][] = [["Projects and branches", ["branch", "proje
   ["Supporting tables (not in the ERD)", ["crm_contract", "staff_note", "chief_chat", "passkey", "outbox", "setting"]]];
 const TABLES = new Set(AREAS.flatMap(a => a[1]));
 let viewerDb: any = null;
-const vdb = () => viewerDb ||= (Deno.env.get("DB_VIEWER_URL") ? postgres(Deno.env.get("DB_VIEWER_URL")!, { max: 2, prepare: false, connection: { default_transaction_read_only: "on" } as any }) : sql);
+const vdb = () => viewerDb ||= (Deno.env.get("DB_VIEWER_URL") ? postgres(Deno.env.get("DB_VIEWER_URL")!, { max: 2, prepare: false, connection: { default_transaction_read_only: "on" } as any, types: { date: { to: 1082, from: [1082], serialize: (x: string) => x, parse: (x: string) => x }, ts: { to: 1114, from: [1114, 1184], serialize: (x: string) => x, parse: (x: string) => x.slice(0, 19) } } }) : sql);
 function checkViewer(c: any) {
   const pw = c.req.header("x-viewer-password") || "", want = Deno.env.get("VIEWER_PASSWORD") || "review";
   if (pw.length !== want.length || !crypto.subtle || pw !== want) throw new HTTPException(401, { message: "Wrong reviewer password." });
