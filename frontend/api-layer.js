@@ -75,16 +75,22 @@ document.addEventListener("change", e => {
 }, true);
 
 /* ---------- second login step: real Face ID / fingerprint (passkeys), or an emailed code ---------- */
-Object.assign(AR, { "Use Face ID": "استخدم بصمة الوجه", "Use your phone's Face ID or your laptop's fingerprint or Windows Hello. Next time, Glasshouse will recognise you.": "استخدم بصمة الوجه في هاتفك أو بصمة الإصبع أو Windows Hello في حاسوبك. في المرة القادمة سيتعرّف عليك Glasshouse.", "Use Face ID or your fingerprint to confirm it's you, {n}.": "استخدم بصمة الوجه أو بصمة الإصبع لتأكيد هويتك يا {n}.", "Demo code (test accounts only)": "رمز تجريبي (للحسابات التجريبية فقط)", "Code sent to {e}": "أُرسل الرمز إلى {e}",
+Object.assign(AR, { "This device has no Face ID or fingerprint set up. Use a code instead.": "هذا الجهاز لا يحتوي على بصمة وجه أو إصبع مفعّلة. استخدم رمزاً بدلاً من ذلك.", "Use Face ID": "استخدم بصمة الوجه", "Use your phone's Face ID or your laptop's fingerprint or Windows Hello. Next time, Glasshouse will recognise you.": "استخدم بصمة الوجه في هاتفك أو بصمة الإصبع أو Windows Hello في حاسوبك. في المرة القادمة سيتعرّف عليك Glasshouse.", "Use Face ID or your fingerprint to confirm it's you, {n}.": "استخدم بصمة الوجه أو بصمة الإصبع لتأكيد هويتك يا {n}.", "Demo code (test accounts only)": "رمز تجريبي (للحسابات التجريبية فقط)", "Code sent to {e}": "أُرسل الرمز إلى {e}",
   "This device can't use Face ID or a fingerprint here. Use a code instead.": "هذا الجهاز لا يدعم بصمة الوجه أو الإصبع هنا. استخدم رمزاً بدلاً منها.",
   "Press Fill in, then Continue. On the Face ID screen use Face ID or a fingerprint, or choose a code instead: test accounts see the code on screen.": "اضغط تعبئة ثم متابعة. في شاشة بصمة الوجه استخدم بصمة الوجه أو الإصبع، أو اختر رمزاً: الحسابات التجريبية ترى الرمز على الشاشة." });
 const b64u = { enc: b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""),
   dec: s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0)).buffer };
+const deviceKeys = { get: () => { try { return JSON.parse(localStorage.getItem("gh_passkeys") || "[]") } catch (e) { return [] } },
+  add: id => { try { const k = deviceKeys.get().filter(x => x !== id); k.unshift(id); localStorage.setItem("gh_passkeys", JSON.stringify(k.slice(0, 20))) } catch (e) {} } };
 async function passkeyStep() {
-  if (!window.PublicKeyCredential) { ui.err = T("This device can't use Face ID or a fingerprint here. Use a code instead."); render(); return }
+  // Face ID, Touch ID, a fingerprint or Windows Hello of THIS device only (no QR code / security key menus).
+  let ok = !!window.PublicKeyCredential;
+  try { ok = ok && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable() } catch (e) { ok = false }
+  if (!ok) { ui.face.state = "idle"; ui.err = T("This device has no Face ID or fingerprint set up. Use a code instead."); render(); return }
   ui.face.state = "scan"; ui.err = ""; render();
   try {
-    const o = await api("POST", "/auth/second-step/passkey/options"), op = o.options; let cred;
+    const o = await api("POST", "/auth/second-step/passkey/options", { device_keys: deviceKeys.get() }), op = o.options; let cred;
+    op.hints = ["client-device"];
     if (o.mode === "register") {
       op.challenge = b64u.dec(op.challenge); op.user.id = b64u.dec(op.user.id); (op.excludeCredentials || []).forEach(c => c.id = b64u.dec(c.id));
       const c = await navigator.credentials.create({ publicKey: op });
@@ -95,6 +101,7 @@ async function passkeyStep() {
       cred = { id: c.id, rawId: b64u.enc(c.rawId), type: c.type, response: { clientDataJSON: b64u.enc(c.response.clientDataJSON), authenticatorData: b64u.enc(c.response.authenticatorData), signature: b64u.enc(c.response.signature), userHandle: c.response.userHandle ? b64u.enc(c.response.userHandle) : null } };
     }
     const d = await api("POST", "/auth/second-step/passkey/verify", { credential: cred, challenge_token: o.challenge_token });
+    deviceKeys.add(cred.id);
     setToken(d.token); ui.face.state = "ok"; render(); setTimeout(() => ui.face.done(), 600);
   } catch (e) {
     ui.face.state = "idle"; ui.err = e.name === "NotAllowedError" ? T("Face ID was cancelled. Try again or use a code instead.") : (e.message || String(e)); render();

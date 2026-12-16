@@ -91,14 +91,22 @@ export function registerAuth(app: Hono) {
     return c.json({ has_passkey: (await sql`select 1 from passkey where user_id=${p.sub}`).length > 0 });
   });
   app.post("/auth/second-step/passkey/options", async c => {
-    const p = await readPending(c), r = rp(c), keys = await sql`select credential_id from passkey where user_id=${p.sub}`;
+    // Passkeys belong to one device. The browser sends the passkey ids it created on THIS device (device_keys);
+    // if one belongs to this account we ask for it (sign in), otherwise this device sets up its own (register).
+    // Only the device's built-in Face ID / Touch ID / fingerprint / Windows Hello is used ("platform", transport "internal"),
+    // so no QR code, security key or password-manager menu appears.
+    const p = await readPending(c), r = rp(c);
+    let b: any = {}; try { b = await c.req.json() } catch { /* no body */ }
+    const mine: string[] = Array.isArray(b.device_keys) ? b.device_keys.filter((x: unknown) => typeof x === "string").slice(0, 20) : [];
+    const keys = mine.length ? await sql`select credential_id from passkey where user_id=${p.sub} and credential_id = any(${sql.array(mine)})` : [];
     if (keys.length) {
-      const o = await generateAuthenticationOptions({ rpID: r.id, allowCredentials: keys.map((k: any) => ({ id: k.credential_id })), userVerification: "required" });
+      const o = await generateAuthenticationOptions({ rpID: r.id, userVerification: "required",
+        allowCredentials: keys.map((k: any) => ({ id: k.credential_id, transports: ["internal"] as any })) });
       return c.json({ mode: "login", options: o, challenge_token: await sign({ k: "login", sub: p.sub, d: o.challenge }, 300) });
     }
     const u = await userRow(sql, p.sub, p.role);
     const o = await generateRegistrationOptions({ rpName: "Glasshouse – Kandil Properties", rpID: r.id, userID: new TextEncoder().encode(p.sub), userName: p.sub,
-      userDisplayName: u.name, authenticatorSelection: { residentKey: "preferred", userVerification: "required" } });
+      userDisplayName: u.name, authenticatorSelection: { authenticatorAttachment: "platform", residentKey: "preferred", userVerification: "required" } });
     return c.json({ mode: "register", options: o, challenge_token: await sign({ k: "register", sub: p.sub, d: o.challenge }, 300) });
   });
   app.post("/auth/second-step/passkey/verify", async c => {
