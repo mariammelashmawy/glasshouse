@@ -23,7 +23,7 @@ input,button.b{font:inherit;color:inherit;background:rgba(5,10,12,.5);border:1px
 <body>
 <header><h1>Glasshouse database</h1><span class="pill" id="ro">read-only</span><span class="muted" id="who"></span></header>
 <div id="app"></div>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script src="mermaid.min.js"></script>
 <script>window.GLASSHOUSE_API = "https://jeazmrexdxjnbiwpftaq.supabase.co/functions/v1/api";</script>
 <script>
 let PW = sessionStorage.getItem("gh-viewer") || "", TABLES = [], cur = null, off = 0, q = "";
