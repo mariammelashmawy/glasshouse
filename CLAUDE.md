@@ -14,7 +14,7 @@ Backend: `backend/app` (FastAPI, SQLAlchemy). Tables follow the write-up ERD (27
 Run: `cd backend && python3 -c "from app.db import reset_database; reset_database()" && uvicorn app.main:app`.
 Demo logins: OWN-1047/Omar#2026, OWN-1063/Rana#2026, SLS-118, ENG-204, ENG-311, CHF-001, FIN-207, MD-001 (all Glass#2026).
 
-Progress: ALL STAGES DONE 16 Dec: backend, frontend wiring, /db viewer, passkeys, 29 pytest + 20/20 live browser action tests, REVIEWER_GUIDE.md, README.md. Live demo data reset via scripts/reset_live.sh.
+Progress: Supabase version DONE locally (29/29 pytest over HTTP, 20/20 browser on static site, passkeys, viewer). Function `api` deployed. Site built by scripts/build_pages.py → branch gh-pages. Waiting: user enables Pages (Student Pack) + allows *.supabase.co, then live tests, pg_cron, guide update, retire Vercel.
 Stage 3 frontend wiring, 4 deploy, 5 live test + REVIEWER_GUIDE.md.
 Never change what the prototype does without asking the user.
 
@@ -33,3 +33,13 @@ Never change what the prototype does without asking the user.
   mutation body replaced by `await api(path, body)` then reload state + render(). UI-only state (ui.*, view) stays in the page.
   TODAY comes from the server (Africa/Cairo date).
 - Prototype handler regions (prototype line numbers): click/change/submit at ~1955, 2206, 2279, 2369, 2460, 2478 (later layers override earlier).
+
+## MOVE OFF VERCEL (16 Dec, instructor: no Vercel; Supabase OK). Target architecture:
+- Website: GitHub Pages from branch `gh-pages` (user has GitHub Student Pack → private-repo Pages). URL https://mariammelashmawy.github.io/glasshouse/
+- Backend: ONE Supabase Edge Function `api` (TypeScript/Deno, Hono router, postgres.js via SUPABASE_DB_URL), deployed with --no-verify-jwt.
+  Same paths/bodies as the FastAPI app so the existing OpenAPI spec (exported from FastAPI) stays valid for Swagger UI on Pages.
+  Base URL: https://jeazmrexdxjnbiwpftaq.supabase.co/functions/v1/api
+- Demo data: SQL function `reset_demo()` in the DB (generated from seed.py by scripts/gen_reset_sql.py; dates shifted by Cairo today − 2026-11-24).
+- Daily job: pg_cron → net.http_post to /api/cron/daily. DB viewer + Swagger UI: static pages on GitHub Pages calling the function.
+- Tests: backend/tests/test_rules.py runs over HTTP against the function when GH_BASE is set.
+- Python/Vercel version stays live until the Supabase version passes all tests.

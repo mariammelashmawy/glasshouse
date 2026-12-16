@@ -4,11 +4,22 @@ import os
 import pytest
 from fastapi.testclient import TestClient
 
-os.environ.setdefault("DATABASE_URL", "sqlite:///./test.db")
-from app.db import reset_database  # noqa: E402
-from app.main import app  # noqa: E402
-
-c = TestClient(app)
+GH_BASE = os.environ.get("GH_BASE")  # test the Supabase Edge Function over HTTP instead of the Python app
+if GH_BASE:
+    import httpx
+    c = httpx.Client(base_url=GH_BASE, timeout=90)
+    def reset_database():
+        if os.environ.get("GH_RESET_SQL"):  # local: call the SQL function directly
+            import psycopg
+            with psycopg.connect(os.environ["GH_RESET_SQL"], autocommit=True) as k:
+                k.execute("select reset_demo()")
+        else:
+            assert c.post("/admin/reset-demo", headers=login("MD-001", "Glass#2026")).status_code == 200
+else:
+    os.environ.setdefault("DATABASE_URL", "sqlite:///./test.db")
+    from app.db import reset_database  # noqa: E402
+    from app.main import app  # noqa: E402
+    c = TestClient(app)
 
 
 def login(user, pw):

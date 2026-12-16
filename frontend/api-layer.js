@@ -3,7 +3,7 @@
    This layer (1) loads the data from the Glasshouse API instead of the browser, and (2) sends every
    action that changes data to the API, then reloads the data and redraws with the prototype's own render().
    =================================================================================================== */
-const API = "";  // same site as the API
+const API = (window.GLASSHOUSE_API || "");  // set by the page: the Supabase Edge Function base URL
 let TOKEN = null; try { TOKEN = sessionStorage.getItem("gh-token") } catch (e) {}
 function setToken(t) { TOKEN = t; try { t ? sessionStorage.setItem("gh-token", t) : sessionStorage.removeItem("gh-token") } catch (e) {} }
 
@@ -288,5 +288,5 @@ A.toggleS = async (t, id) => { await api("POST", `/mgmt/staff/${id}/toggle`); aw
   try { await loadState() } catch (e) { toast(e.message) }
   if (session && session.role !== "guest" && !TOKEN) { setSession(null) }
   render();
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();

@@ -7,7 +7,9 @@
   6. "Use a code instead" is also offered when setting up Face ID (for laptops without Face ID or a fingerprint reader).
   7. The Face ID screen is real: "Demo scan" becomes "Use Face ID" (passkeys); the code is emailed (test accounts see it on screen).
 Then appends api-layer.js and the files that make it installable on a phone (PWA)."""
-import pathlib
+import pathlib, sys
+API_BASE = sys.argv[1] if len(sys.argv) > 1 else ""   # e.g. https://<ref>.supabase.co/functions/v1/api ; empty = same site
+OUT = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else None
 src = pathlib.Path(__file__).with_name("prototype.html").read_text(encoding="utf-8")
 layer = pathlib.Path(__file__).with_name("api-layer.js").read_text(encoding="utf-8")
 R = [
@@ -21,16 +23,16 @@ R = [
     ('${T("Prototype code")}', '${F.demo?T("Demo code (test accounts only)"):""}'),
     ('T("Press Fill in, then Continue. On the Face ID screen press Demo scan, or use the code shown here.")', 'T("Press Fill in, then Continue. On the Face ID screen use Face ID or a fingerprint, or choose a code instead: test accounts see the code on screen.")'),
     ('<meta name="viewport" content="width=device-width, initial-scale=1">',
-     '<meta name="viewport" content="width=device-width, initial-scale=1">\n<link rel="manifest" href="/manifest.webmanifest">\n'
+     '<meta name="viewport" content="width=device-width, initial-scale=1">\n<link rel="manifest" href="manifest.webmanifest">\n'
      '<meta name="theme-color" content="#0C1519">\n<meta name="apple-mobile-web-app-capable" content="yes">\n'
-     '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<link rel="apple-touch-icon" href="/icon-192.png">'),
+     '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<link rel="apple-touch-icon" href="icon-192.png">\n<script>window.GLASSHOUSE_API = "' + API_BASE + '";</script>'),
 ]
 for a, b in R:
     assert src.count(a) == 1, f"expected exactly one: {a[:60]}"
     src = src.replace(a, b)
 i = src.rindex("</script>")
 src = src[:i] + "\n" + layer + "\n" + src[i:]
-out = pathlib.Path(__file__).resolve().parents[1] / "backend" / "public"
+out = OUT or pathlib.Path(__file__).resolve().parents[1] / "backend" / "public"
 out.mkdir(exist_ok=True)
 (out / "index.html").write_text(src, encoding="utf-8")
 print("built", out / "index.html", len(src) // 1024, "KB")
