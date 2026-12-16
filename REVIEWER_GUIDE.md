@@ -7,9 +7,13 @@ a real PostgreSQL database through a documented REST API. Every change is saved 
 
 | What | Link | Access |
 |---|---|---|
-| **Front end (the app)** | https://glasshouse-kandil.vercel.app | Demo accounts below |
-| **Back end (Swagger)** | https://glasshouse-kandil.vercel.app/docs | Try any endpoint; login steps are at the top of the page |
-| **Database (read-only)** | https://glasshouse-kandil.vercel.app/db | Reviewer password: `Review#5145` |
+| **Front end (the app)** | https://mariammelashmawy.github.io/glasshouse/ | Demo accounts below |
+| **Back end (Swagger)** | https://mariammelashmawy.github.io/glasshouse/docs/ | Try any endpoint; login steps are at the top of the page |
+| **Database (read-only)** | https://mariammelashmawy.github.io/glasshouse/db/ | Reviewer password: `Review#5145` |
+
+The website is hosted on **GitHub Pages**. Everything behind it runs on **Supabase**: the back end is a Supabase Edge Function
+(`https://jeazmrexdxjnbiwpftaq.supabase.co/functions/v1/api`), the data is in Supabase PostgreSQL, photos are in Supabase Storage,
+and the daily job is a Supabase `pg_cron` schedule.
 
 The app is in English and Arabic (full right-to-left). It works in any browser on a laptop or a phone, and it can be installed
 on a phone like an app: open the link, then *Add to Home Screen*.
@@ -57,18 +61,19 @@ The password alone gives no access to any data; the server refuses it until the 
 7. **Database.** Open the database link: the ER diagram, generated from the live tables, then any table, such as `unit_milestone`,
    `request`, `message`, `installment` or `outbox`. Your test actions from steps 1–6 are visible there.
 
-Before a demo, Management can restore the original demo data: `POST /admin/reset-demo` in Swagger (it is re-dated to today).
+Before a demo, Management can restore the original demo data: `POST /admin/reset-demo` in Swagger. It calls the database
+function `reset_demo()`, which reloads the demo data re-dated to today.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  U["Browser / phone app (PWA)<br/>the prototype's screens + API layer"] -- HTTPS, JSON --> API["Glasshouse API<br/>FastAPI on Vercel (Dublin)<br/>Swagger at /docs"]
-  API -- SQL --> DB[("PostgreSQL<br/>Supabase (Ireland)")]
+  U["Browser / phone app (PWA) on GitHub Pages<br/>the prototype's screens + API layer"] -- HTTPS, JSON --> API["Glasshouse API<br/>Supabase Edge Function (TypeScript)<br/>Swagger page documents it"]
+  API -- SQL --> DB[("Supabase PostgreSQL")]
   API -- photos --> ST["Supabase Storage<br/>site-photos"]
   API -- email --> BR["Brevo (real email)"]
-  CRON["Daily job 06:00 Cairo<br/>delays, reminders, expired codes"] --> API
-  V["Database viewer /db"] -- read-only user --> DB
+  CRON["Supabase pg_cron, daily 06:00 Cairo<br/>delays, reminders, expired codes"] --> API
+  V["Database page /db"] -- read-only user --> DB
 ```
 
 - **Database:** the 27 entities of the proposal's ERD (section 5), with the same composite keys, plus 6 supporting tables:
@@ -90,9 +95,10 @@ flowchart LR
 
 ## Tests
 
-- `backend/tests/test_rules.py`: 29 automated tests of the rules and permissions (pytest, on PostgreSQL). All pass.
+- `backend/tests/test_rules.py`: 29 automated tests of the rules and permissions, run over HTTP against the Supabase function
+  (`GH_BASE=…`). All pass.
 - `frontend/e2e_actions.py`: a real Chrome browser performs 20 actions across all roles, including phone-size screens for the
-  owner and the engineer, and checks the database result. 20/20 pass on the live site.
+  owner and the engineer, and checks the database result. 20/20 pass.
 - `frontend/e2e.py`: opens every menu of every role (no JavaScript errors), and tests the real passkey setup and sign-in with
   Chrome's virtual authenticator.
 
