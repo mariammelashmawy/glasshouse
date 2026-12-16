@@ -14,7 +14,7 @@ Backend: `backend/app` (FastAPI, SQLAlchemy). Tables follow the write-up ERD (27
 Run: `cd backend && python3 -c "from app.db import reset_database; reset_database()" && uvicorn app.main:app`.
 Demo logins: OWN-1047/Omar#2026, OWN-1063/Rana#2026, SLS-118, ENG-204, ENG-311, CHF-001, FIN-207, MD-001 (all Glass#2026).
 
-Progress: backend ✅, frontend wired ✅, DB viewer /db ✅ (role glasshouse_viewer, SELECT-only; reviewer pw in secrets VIEWER_PASSWORD), real 2nd login step ✅ (passkeys + emailed code; e2e.py "passkey" uses a virtual authenticator). Live: https://glasshouse-kandil.vercel.app (/docs, /db). NEXT: UI action e2e (submit forms per role), phone layout check, pytest suite, REVIEWER_GUIDE.md. Schema changes need /admin/reset-demo (or ALTER) on live DB.
+Progress: ALL STAGES DONE 16 Dec: backend, frontend wiring, /db viewer, passkeys, 29 pytest + 20/20 live browser action tests, REVIEWER_GUIDE.md, README.md. Live demo data reset via scripts/reset_live.sh.
 Stage 3 frontend wiring, 4 deploy, 5 live test + REVIEWER_GUIDE.md.
 Never change what the prototype does without asking the user.
 
