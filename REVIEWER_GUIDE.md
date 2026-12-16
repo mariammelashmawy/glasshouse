@@ -47,15 +47,21 @@ The password alone gives no access to any data; the server refuses it until the 
    Log out, log in as **Sales** → **Customer inbox** → the question is there. Add an internal note to Finance, then reply.
    Back as Omar: the reply is there and the internal note is not. Only Omar can close the request; Sales has no close button,
    and the API refuses it (403).
-3. **Progress is verified before owners see it.** Log in as the **Engineer** → **Report progress** → pick a predefined option,
-   optionally add a photo (the app seals it with a SHA-256 fingerprint) → send. As the **Chief Engineer** → **Review reports** →
-   confirm it. The owner's progress % and milestone timeline update, and the owner is notified.
+3. **Progress is checked against the standard automatically.** Log in as the **Chief Engineer** → **Review reports**. Glasshouse
+   has checked every report against the unit-type standard (quality checks ticked, sealed photos, GPS on the site, current standard
+   version, previous milestone confirmed). KH-V08 is compliant: press **Confirm stage**; the owner's progress and milestones update.
+   TG-V09 is not compliant (one quality check not done): Glasshouse has written the comment, which the Chief Engineer can edit and
+   send, so a person stays accountable. **Compliance dashboard** shows the checks passed, what is not compliant and overall progress.
+   To send a new report, log in as the **Engineer** → **Report progress**: choose what was done, tick the stage's quality checks and
+   add a photo (sealed with a SHA-256 fingerprint).
 4. **Selling a unit sends a real email.** As **Sales** → **New owners** → **Add owner**: choose an Available unit, a plan and a
    contract number, and enter a new customer **with your own email address**. You receive the real access-code email. The unit
    becomes Sold, and the code works once and expires after one month. On the login page, press **Sign up → New property owner**
    to create the account with it.
-5. **Change requests.** As **Management** → **Change requests** → approve the façade-colour request with an extra cost. As
-   **Omar** → **Approvals**: accept or decline the cost. Both decisions are stored as evidence.
+5. **Change requests, with Sales as the link to the owner.** As **Management** → **Change requests** → approve the façade-colour
+   request with an extra cost. The decision goes to Sales, not to the owner. As **Sales** → **Customer inbox** → open the request
+   and press **Send to the owner** (the reply is written by Glasshouse and can be edited). As **Omar** → **Approvals**: the decision
+   now appears; accept or decline the cost. Every step is stored as evidence.
 6. **Finance only tracks.** As **Finance** → **Payments register** → *Mark received* on an installment: a receipt is created and
    the owner is notified. Payment terms are set by Sales (or come from the ERP), not by Finance.
 7. **Database.** Open the database link: the ER diagram, generated from the live tables, then any table, such as `unit_milestone`,
@@ -91,14 +97,15 @@ flowchart LR
   - access codes expire after 1 month
   - plan caps on cheques
   - only the owner closes a request
-  - extra costs need the owner's acceptance
+  - extra costs need the owner's acceptance; Management's decisions reach the owner through Sales
+  - engineer reports are checked against the standard automatically; only compliant reports can be confirmed
 
 ## Tests
 
 - `backend/tests/test_rules.py`: 29 automated tests of the rules and permissions, run over HTTP against the Supabase function
-  (`GH_BASE=…`). Last live run, 16 Dec 2026: 29/29 pass.
-- `frontend/e2e_actions.py`: a real Chrome browser performs 20 actions across all roles, including phone-size screens for the
-  owner and the engineer, and checks the database result. Last live run on the GitHub Pages site, 16 Dec 2026: 20/20 pass.
+  (`GH_BASE=…`). Last live run, 16 Dec 2026: 31/31 pass.
+- `frontend/e2e_actions.py`: a real Chrome browser performs 26 actions across all roles, including phone-size screens for the
+  owner and the engineer, and checks the database result. Last live run on the GitHub Pages site, 16 Dec 2026: 26/26 pass.
 - `frontend/e2e.py`: opens every menu of every role (no JavaScript errors), and tests the real passkey setup and sign-in with
   Chrome's virtual authenticator.
 
