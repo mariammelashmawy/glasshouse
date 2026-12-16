@@ -29,9 +29,12 @@ def get_db():
 
 def reset_database(today=None):
     """Drop every table, create them again and load the demo data (used by the reset script and endpoint)."""
+    import time
     from .models import Base
     from .seed import seed
-    Base.metadata.drop_all(engine)
-    Base.metadata.create_all(engine)
+    t = time.time()
+    Base.metadata.drop_all(engine); print(f"reset: dropped in {time.time()-t:.1f}s", flush=True)
+    Base.metadata.create_all(engine); print(f"reset: created in {time.time()-t:.1f}s", flush=True)
     with SessionLocal() as db:
         seed(db, today)
+    print(f"reset: seeded in {time.time()-t:.1f}s", flush=True)
