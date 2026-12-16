@@ -887,7 +887,7 @@ function entrance(){
     <div class="row between"><div class="wordmark">${logo(40)}<div>GLASSHOUSE<small>${T("for Kandil Properties")}</small></div></div>${langBtn()}</div>
     <div><h1 class="ent-title">${T("Every home, seen through glass.")}</h1>
       <p class="muted" style="max-width:46ch;margin-top:14px">${T("Villa, apartment or townhouse: owners and the Kandil Properties team follow the same verified progress of every unit, from the first dig to the keys.")}</p></div>
-    <div class="villa">${villaSVG((villa("KH-V07")||{ms:MS.map((_,i)=>i<5?"done":i===5?"progress":"todo")}).ms)}</div>
+    <div class="villa">${villaSVG(MS.map((_,i)=>i<5?"done":i===5?"progress":"todo"))}</div>
     <div class="legend"><span><i style="background:var(--gold)"></i>${T("Built and confirmed")}</span><span><i style="border:1px dashed var(--smoke)"></i>${T("Still to come")}</span></div>
   </section>`;
   return `<main class="entrance">${left}<section class="ent-side">${flowView()}</section></main>`;
