@@ -2,7 +2,7 @@
   1. 'today' is no longer frozen: it comes from the server (Cairo date).
   2. Data is no longer read from the browser's storage: it is loaded from the API (api-layer.js).
   3. Ticking a check in the 3D inspection is saved through the API.
-  4. The login-screen drawing falls back to a fixed drawing when that unit is not in the guest data.
+  4. The login-screen drawing uses KH-V07's demo progress, as in the prototype (guests do not receive owners' progress).
   5. Sales sees when an access code was sent, not the code itself (codes are stored only as hashes).
   6. "Use a code instead" is also offered when setting up Face ID (for laptops without Face ID or a fingerprint reader).
   7. The Face ID screen is real: "Demo scan" becomes "Use Face ID" (passkeys); the code is emailed (test accounts see it on screen).
@@ -21,7 +21,7 @@ R = [
     ('const TODAY="2026-11-24";', 'let TODAY="2026-11-24";'),
     ('let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}', 'let S=null;'),
     ('comp[key]=!comp[key];save();toast(comp[key]?T("Check marked as passed"):T("Check unmarked"));render()', 'comp[key]=!comp[key];GH.tick(v.id,key,comp[key])'),
-    ('villaSVG(villa("KH-V07").ms)', 'villaSVG((villa("KH-V07")||{ms:MS.map((_,i)=>i<5?"done":i===5?"progress":"todo")}).ms)'),
+    ('villaSVG(villa("KH-V07").ms)', 'villaSVG(MS.map((_,i)=>i<5?"done":i===5?"progress":"todo"))'),  # welcome drawing: KH-V07's demo progress (guests do not receive owners' progress)
     ('<b class="gold" dir="ltr">${o.code}</b>', '<b class="gold" dir="ltr">${o.codeSent?T("sent on {d}",{d:fmt(o.codeSent)}):"—"}</b>'),
     ('<label class="btn primary" for="cam">${T("Open camera")}</label><input id="cam" type="file" accept="image/*" capture="user" style="position:absolute;left:-9999px"><button class="btn" data-a="faceDemo">${T("Demo scan")}</button>',
      '<button class="btn primary" data-a="faceDemo">${T("Use Face ID")}</button>'),
