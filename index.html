@@ -315,6 +315,19 @@ a.btn{text-decoration:none;color:inherit}
 .email{border-color:rgba(205,176,122,.35)}
 .v3d.visit{outline:none}.v3d.visit:focus-visible{box-shadow:0 0 0 2px var(--gold)}
 .signup-link{text-align:center;margin:-6px 0 2px;color:var(--smoke);font-size:14px}.linkbtn{background:none;border:none;padding:0;color:var(--gold);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.linkbtn:hover,.linkbtn:focus-visible{color:#F0DCAE}
+
+/* 8. No sideways scrolling (see build.py) */
+[style*="left:-9999px"]{left:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+@media (max-width:700px){
+  .main>*,.grid2>*,.grid3>*,.stack>*,.split>*,.glass>*,.row>*,form>*{min-width:0}
+  .grid2{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+  .grid3{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+  select,.input{max-width:100%;min-width:0}
+  .pill{white-space:normal;max-width:100%}
+  .grid2[style*="grid-template-columns"]:not([style*="columns:1fr 1fr"]){grid-template-columns:minmax(0,1fr)!important}
+  .main{overflow-wrap:anywhere}
+  .main table{overflow-wrap:normal}
+}
 </style>
 </head>
 <body>
