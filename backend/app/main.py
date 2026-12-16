@@ -235,7 +235,8 @@ def cron_daily(authorization: str = Header(None)):
 
 # ---------- Admin ----------
 @app.post("/admin/reset-demo", tags=["Admin"], summary="Restore the demo data, re-dated to today")
-def reset_demo(u: User = Depends(require("mgmt"))):
+def reset_demo(u: User = Depends(require("mgmt")), db: Session = Depends(get_db)):
+    db.close()  # release this request's own read of the staff table, or dropping it would wait for ourselves
     reset_database()
     return {"status": "demo data restored", "today": str(today())}
 

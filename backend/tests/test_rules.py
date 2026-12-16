@@ -171,3 +171,10 @@ def test_marking_received_creates_receipt_and_notice():
     iid = next(i["id"] for i in state(FI)["inst"] if i["status"] == "due" and i["owner"] == "OWN-1047")
     assert c.post(f"/finance/installments/{iid}/received", headers=FI).json()["receipt"].startswith("GH-RC-")
     assert any("Payment received" in n["k"] for n in state(OM)["notices"])
+
+
+def test_reset_endpoint_restores_demo_data():
+    c.post("/owner/requests", headers=OM, json={"unit": "KH-V07", "type": "question", "subject": "Q", "text": "Hi"})
+    r = c.post("/admin/reset-demo", headers=MD)
+    assert r.status_code == 200
+    assert len(c.get("/state", headers=login("MD-001", "Glass#2026")).json()["tickets"]) == 7
