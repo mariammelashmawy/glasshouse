@@ -3,7 +3,14 @@
 Construction-progress transparency for real estate developers: owners, Sales, site engineers, the Chief Engineer, Finance and
 Management share one verified record of every unit. **Reviewers: start with [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md).**
 
-Live: https://mariammelashmawy.github.io/glasshouse/ · API docs: `/docs/` · read-only database: `/db/`
+| What | Link |
+|---|---|
+| App (front end) | https://mariammelashmawy.github.io/glasshouse/ |
+| Back end (Swagger) | https://mariammelashmawy.github.io/glasshouse/docs/ |
+| Database (read-only, opens directly) | https://mariammelashmawy.github.io/glasshouse/db/ |
+| Original prototype | https://mariammelashmawy.github.io/glasshouse/prototype/ |
+| API base | https://jeazmrexdxjnbiwpftaq.supabase.co/functions/v1/api |
+
 Hosting: website on GitHub Pages (branch `gh-pages`); back end, database, storage and daily job on Supabase.
 
 ## Layout
@@ -21,7 +28,7 @@ pip install -r requirements.txt pytest
 export DATABASE_URL=postgresql://user:pass@localhost:5432/glasshouse   # or leave unset for SQLite
 python3 -c "from app.db import reset_database; reset_database()"       # tables + demo data
 uvicorn app.main:app --port 8077                                        # open http://localhost:8077
-python3 -m pytest -q                                                    # 29 tests
+python3 -m pytest -q                                                    # 31 tests
 ```
 Optional environment variables: `JWT_SECRET`, `BREVO_API_KEY`, `BREVO_SENDER` (real email), `SUPABASE_URL`,
 `SUPABASE_SERVICE_KEY` (photo storage), `DB_VIEWER_URL` (read-only DB user), `VIEWER_PASSWORD`, `APP_URL`, `CRON_SECRET`.
@@ -36,5 +43,5 @@ Optional environment variables: `JWT_SECRET`, `BREVO_API_KEY`, `BREVO_SENDER` (r
   `GH_BASE=http://localhost:8000/api GH_RESET_SQL=postgresql://… python3 -m pytest backend/tests`.
 
 ## Website on GitHub Pages
-`python3 scripts/build_pages.py [api-base]` builds `site/` (app, `docs/` Swagger page, `db/` database page). Push `site/` to the
+`python3 scripts/build_pages.py [api-base]` builds `site/` (app, `docs/` Swagger page, `db/` database page, `prototype/` the original prototype). Push `site/` to the
 `gh-pages` branch.

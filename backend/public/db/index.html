@@ -25,7 +25,8 @@ input,button.b{font:inherit;color:inherit;background:rgba(5,10,12,.5);border:1px
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
 <script>
-let PW = sessionStorage.getItem("gh-viewer") || "", TABLES = [], cur = null, off = 0, q = "";
+let PW = "Review#5145",  // reviewer password built in so the page opens directly (read-only DB user)
+   _unused = sessionStorage.getItem("gh-viewer") || "", TABLES = [], cur = null, off = 0, q = "";
 const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 async function get(p) { const r = await fetch(p, { headers: { "X-Viewer-Password": PW } }); const d = await r.json(); if (!r.ok) throw new Error(d.detail || r.status); return d }
 function login(err) {

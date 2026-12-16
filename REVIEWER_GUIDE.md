@@ -3,13 +3,15 @@
 Glasshouse is a **functional application**, not a prototype. Every screen of the team's prototype now reads from and writes to
 a real PostgreSQL database through a documented REST API. Every change is saved on the server and seen by every other user.
 
-## The three links
+## The links
 
 | What | Link | Access |
 |---|---|---|
 | **Front end (the app)** | https://mariammelashmawy.github.io/glasshouse/ | Demo accounts below |
 | **Back end (Swagger)** | https://mariammelashmawy.github.io/glasshouse/docs/ | Try any endpoint; login steps are at the top of the page |
-| **Database (read-only)** | https://mariammelashmawy.github.io/glasshouse/db/ | Reviewer password: `Review#5145` |
+| **Database (read-only)** | https://mariammelashmawy.github.io/glasshouse/db/ | Opens directly, no password (read-only database user) |
+| **Source code (GitHub)** | https://github.com/mariammelashmawy/glasshouse | Public repository |
+| **Original prototype** | https://mariammelashmawy.github.io/glasshouse/prototype/ | The team's prototype on its own demo data, for comparison |
 
 The website is hosted on **GitHub Pages**. Everything behind it runs on **Supabase**: the back end is a Supabase Edge Function
 (`https://jeazmrexdxjnbiwpftaq.supabase.co/functions/v1/api`), the data is in Supabase PostgreSQL, photos are in Supabase Storage,
@@ -102,7 +104,7 @@ flowchart LR
 
 ## Tests
 
-- `backend/tests/test_rules.py`: 29 automated tests of the rules and permissions, run over HTTP against the Supabase function
+- `backend/tests/test_rules.py`: 31 automated tests of the rules and permissions, run over HTTP against the Supabase function
   (`GH_BASE=…`). Last live run, 16 Dec 2026: 31/31 pass.
 - `frontend/e2e_actions.py`: a real Chrome browser performs 26 actions across all roles, including phone-size screens for the
   owner and the engineer, and checks the database result. Last live run on the GitHub Pages site, 16 Dec 2026: 26/26 pass.

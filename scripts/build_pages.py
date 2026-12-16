@@ -34,4 +34,10 @@ for f in ("swagger-ui-bundle.js", "swagger-ui.css"):  # served from the site its
 <title>Glasshouse API – Swagger</title><link rel="stylesheet" href="swagger-ui.css"><link rel="icon" href="../favicon.ico"></head>
 <body><div id="swagger"></div><script src="swagger-ui-bundle.js"></script>
 <script>SwaggerUIBundle({ url: "openapi.json", dom_id: "#swagger", deepLinking: true, persistAuthorization: true, tryItOutEnabled: false });</script></body></html>""")
+# The team's original prototype (runs on its own demo data in the browser), at /prototype/.
+(SITE / "prototype").mkdir()
+proto = (ROOT / "frontend" / "prototype.html").read_text()
+assert proto.count('const KEY="glasshouse-kandil-v12"') == 1
+proto = proto.replace('const KEY="glasshouse-kandil-v12"', 'const KEY="glasshouse-prototype-v12"')  # own storage, never mixed with the app
+(SITE / "prototype" / "index.html").write_text(proto)
 print("site built:", sorted(str(p.relative_to(SITE)) for p in SITE.rglob("*") if p.is_file()))
