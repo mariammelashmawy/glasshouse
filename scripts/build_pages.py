@@ -26,8 +26,10 @@ spec["servers"] = [{"url": API, "description": "Glasshouse API on Supabase Edge 
 spec["info"]["description"] = spec["info"]["description"].replace("Backend of **Glasshouse**", "Backend of **Glasshouse** (runs on Supabase: Edge Functions + PostgreSQL)")
 (SITE / "docs").mkdir()
 (SITE / "docs" / "openapi.json").write_text(json.dumps(spec))
+for f in ("swagger-ui-bundle.js", "swagger-ui.css"):  # served from the site itself, no CDN
+    shutil.copy(ROOT / "scripts" / "vendor" / "swagger-ui" / f, SITE / "docs" / f)
 (SITE / "docs" / "index.html").write_text("""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glasshouse API – Swagger</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css"><link rel="icon" href="../favicon.ico"></head>
-<body><div id="swagger"></div><script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+<title>Glasshouse API – Swagger</title><link rel="stylesheet" href="swagger-ui.css"><link rel="icon" href="../favicon.ico"></head>
+<body><div id="swagger"></div><script src="swagger-ui-bundle.js"></script>
 <script>SwaggerUIBundle({ url: "openapi.json", dom_id: "#swagger", deepLinking: true, persistAuthorization: true, tryItOutEnabled: false });</script></body></html>""")
 print("site built:", sorted(str(p.relative_to(SITE)) for p in SITE.rglob("*") if p.is_file()))
