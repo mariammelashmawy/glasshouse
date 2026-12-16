@@ -9,6 +9,8 @@
   8. Layout fix (approved by the team, 16 Dec): no sideways scrolling. On phones (under 700px wide) columns may shrink to the
      screen width; in Arabic the 7 hidden labels no longer sit 9999px off-screen (right-to-left pages could scroll to them).
      Laptop and tablet layouts are unchanged.
+  9. "Open camera" removed from the Face ID screen (approved by the team, 16 Dec): real Face ID uses the device's own
+     Face ID / fingerprint (passkey), so "Use Face ID" is the main button and the screen text no longer asks for a photo.
 Then appends api-layer.js and the files that make it installable on a phone (PWA)."""
 import pathlib, sys
 API_BASE = sys.argv[1] if len(sys.argv) > 1 else ""   # e.g. https://<ref>.supabase.co/functions/v1/api ; empty = same site
@@ -21,7 +23,10 @@ R = [
     ('comp[key]=!comp[key];save();toast(comp[key]?T("Check marked as passed"):T("Check unmarked"));render()', 'comp[key]=!comp[key];GH.tick(v.id,key,comp[key])'),
     ('villaSVG(villa("KH-V07").ms)', 'villaSVG((villa("KH-V07")||{ms:MS.map((_,i)=>i<5?"done":i===5?"progress":"todo")}).ms)'),
     ('<b class="gold" dir="ltr">${o.code}</b>', '<b class="gold" dir="ltr">${o.codeSent?T("sent on {d}",{d:fmt(o.codeSent)}):"—"}</b>'),
-    ('${T("Demo scan")}', '${T("Use Face ID")}'),
+    ('<label class="btn primary" for="cam">${T("Open camera")}</label><input id="cam" type="file" accept="image/*" capture="user" style="position:absolute;left:-9999px"><button class="btn" data-a="faceDemo">${T("Demo scan")}</button>',
+     '<button class="btn primary" data-a="faceDemo">${T("Use Face ID")}</button>'),
+    ('T("Take a clear photo of your face. Next time, Glasshouse will recognise you.")', 'T("Use your phone\'s Face ID or your laptop\'s fingerprint or Windows Hello. Next time, Glasshouse will recognise you.")'),
+    ('T("Look at your camera to confirm it\'s you, {n}.",{n:esc(F.name)})', 'T("Use Face ID or your fingerprint to confirm it\'s you, {n}.",{n:esc(F.name)})'),
     ('${F.enrol?"":`<button class="btn sm ghost" data-a="faceCode">', '${`<button class="btn sm ghost" data-a="faceCode">'),
     ('${T("Prototype code")}', '${F.demo?T("Demo code (test accounts only)"):""}'),
     ('T("Press Fill in, then Continue. On the Face ID screen press Demo scan, or use the code shown here.")', 'T("Press Fill in, then Continue. On the Face ID screen use Face ID or a fingerprint, or choose a code instead: test accounts see the code on screen.")'),

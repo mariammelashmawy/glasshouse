@@ -75,7 +75,7 @@ document.addEventListener("change", e => {
 }, true);
 
 /* ---------- second login step: real Face ID / fingerprint (passkeys), or an emailed code ---------- */
-Object.assign(AR, { "Use Face ID": "استخدم بصمة الوجه", "Demo code (test accounts only)": "رمز تجريبي (للحسابات التجريبية فقط)", "Code sent to {e}": "أُرسل الرمز إلى {e}",
+Object.assign(AR, { "Use Face ID": "استخدم بصمة الوجه", "Use your phone's Face ID or your laptop's fingerprint or Windows Hello. Next time, Glasshouse will recognise you.": "استخدم بصمة الوجه في هاتفك أو بصمة الإصبع أو Windows Hello في حاسوبك. في المرة القادمة سيتعرّف عليك Glasshouse.", "Use Face ID or your fingerprint to confirm it's you, {n}.": "استخدم بصمة الوجه أو بصمة الإصبع لتأكيد هويتك يا {n}.", "Demo code (test accounts only)": "رمز تجريبي (للحسابات التجريبية فقط)", "Code sent to {e}": "أُرسل الرمز إلى {e}",
   "This device can't use Face ID or a fingerprint here. Use a code instead.": "هذا الجهاز لا يدعم بصمة الوجه أو الإصبع هنا. استخدم رمزاً بدلاً منها.",
   "Press Fill in, then Continue. On the Face ID screen use Face ID or a fingerprint, or choose a code instead: test accounts see the code on screen.": "اضغط تعبئة ثم متابعة. في شاشة بصمة الوجه استخدم بصمة الوجه أو الإصبع، أو اختر رمزاً: الحسابات التجريبية ترى الرمز على الشاشة." });
 const b64u = { enc: b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""),
