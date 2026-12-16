@@ -2575,7 +2575,7 @@ async function api(method, path, body, isForm) {
   catch (e) { throw new Error(T("No connection. Check your internet and try again.")) }
   let d = null; try { d = await r.json() } catch (e) {}
   if (r.status === 401 && TOKEN && path !== "/auth/login") { setToken(null); setSession(null); resetUi(); view = null; await loadState(); render(); throw new Error(T("Your session ended. Please log in again.")) }
-  if (!r.ok) { const m = d && d.detail ? (typeof d.detail === "string" ? d.detail : d.detail.map(x => (x.loc ? x.loc.slice(-1)[0] + ": " : "") + x.msg).join(" · ")) : "Error " + r.status; throw new Error(T(m)) }
+  if (!r.ok) { const m = d && d.detail ? (typeof d.detail === "string" ? d.detail : d.detail.map(x => (x.loc ? x.loc.slice(-1)[0] + ": " : "") + x.msg).join(" · ")) : "Error " + r.status; const err = new Error(T(m)); err.status = r.status; throw err }
   return d;
 }
 
@@ -2651,7 +2651,9 @@ async function passkeyStep() {
   if (!ok) { ui.face.state = "idle"; ui.err = T("This device has no Face ID or fingerprint set up. Use a code instead."); render(); return }
   ui.face.state = "scan"; ui.err = ""; render();
   try {
-    const o = await api("POST", "/auth/second-step/passkey/options", { device_keys: deviceKeys.get() }), op = o.options; let cred;
+    const opts = () => api("POST", "/auth/second-step/passkey/options", { device_keys: deviceKeys.get() });
+    let o; try { o = await opts() } catch (e) { if (!e.status || e.status < 500) throw e; await new Promise(r => setTimeout(r, 800)); o = await opts() }   // one retry on a momentary server error
+    const op = o.options; let cred;
     op.hints = ["client-device"];
     if (o.mode === "register") {
       op.challenge = b64u.dec(op.challenge); op.user.id = b64u.dec(op.user.id); (op.excludeCredentials || []).forEach(c => c.id = b64u.dec(c.id));
